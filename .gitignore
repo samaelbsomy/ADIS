@@ -21,3 +21,4 @@ data/reports/*.jsonl
 
 # Local investigation artifact
 /h
+data/reports/adis_run_summary.json
