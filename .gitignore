@@ -1,0 +1,23 @@
+# Python environment
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Secrets and logs
+.env
+*.log
+
+# Backup and temporary files
+*.bak
+*.backup*
+*.before*
+*.pre*
+
+# Runtime telemetry and generated data
+data/raw/
+data/processed/
+data/reports/*.jsonl
+
+# Local investigation artifact
+/h

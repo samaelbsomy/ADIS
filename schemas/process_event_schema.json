@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ADIS Process Execution Event",
+  "type": "object",
+  "required": [
+    "event_id",
+    "execution_status"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string"
+    },
+    "timestamp": {
+      "type": [
+        "string",
+        "number"
+      ]
+    },
+    "pid": {
+      "type": "integer"
+    },
+    "ppid": {
+      "type": "integer"
+    },
+    "uid": {
+      "type": "integer"
+    },
+    "euid": {
+      "type": "integer"
+    },
+    "suid": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "fsuid": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "gid": {
+      "type": "integer"
+    },
+    "egid": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "sgid": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "fsgid": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "auid": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "tty": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "session_id": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "executable": {
+      "type": "string"
+    },
+    "filename": {
+      "type": "string"
+    },
+    "comm": {
+      "type": "string"
+    },
+    "argv": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "command_line": {
+      "type": "string"
+    },
+    "execution_status": {
+      "type": "string",
+      "enum": [
+        "success",
+        "failed",
+        "unknown"
+      ]
+    },
+    "exit_code": {
+      "type": "integer"
+    },
+    "source": {
+      "type": "string"
+    },
+    "proctitle": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Decoded process title from the Linux Audit PROCTITLE record."
+    }
+  }
+}
