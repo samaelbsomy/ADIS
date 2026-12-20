@@ -1,0 +1,32 @@
+tracepoint:syscalls:sys_enter_execve
+{
+    printf("EXEC_ATTEMPT\t%llu\t%d\t%d\t%d\t%s\t%s\n",
+        nsecs,
+        pid,
+        uid,
+        gid,
+        str(args->filename),
+        str(args->argv[0]));
+}
+
+tracepoint:syscalls:sys_enter_execveat
+{
+    printf("EXECAT_ATTEMPT\t%llu\t%d\t%d\t%d\t%s\t%s\n",
+        nsecs,
+        pid,
+        uid,
+        gid,
+        str(args->filename),
+        str(args->argv[0]));
+}
+
+tracepoint:sched:sched_process_exec
+{
+    printf("EXEC_SUCCESS\t%llu\t%d\t%d\t%d\t%s\t%s\n",
+        nsecs,
+        pid,
+        uid,
+        gid,
+        comm,
+        str(args->filename));
+}
