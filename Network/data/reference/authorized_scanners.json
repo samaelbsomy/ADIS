@@ -1,0 +1,21 @@
+{
+  "version": "1.0",
+  "description": "Explicit authorization records for approved network scanning activity",
+  "authorizations": [
+    {
+      "authorization_id": "SCAN-AUTH-001",
+      "source_ip": "192.0.2.50",
+      "process_name": "admin-scanner",
+      "destination_cidrs": [
+        "198.51.100.100/32"
+      ],
+      "protocols": [
+        "TCP"
+      ],
+      "valid_from": "2026-12-07T00:00:00Z",
+      "valid_until": "2026-12-08T00:00:00Z",
+      "reason": "Synthetic authorized administrative scanning scenario",
+      "status": "active"
+    }
+  ]
+}

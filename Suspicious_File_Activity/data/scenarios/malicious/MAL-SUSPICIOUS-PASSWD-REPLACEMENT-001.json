@@ -1,0 +1,35 @@
+{
+  "scenario_id": "MAL-SUSPICIOUS-PASSWD-REPLACEMENT-001",
+  "classification": "malicious",
+  "description": "An unauthorized process replaces the Linux passwd file with an untrusted file.",
+  "context": {
+    "process_name": "unknown_replacer",
+    "user_name": "unknown",
+    "authorization": "unauthorized"
+  },
+  "events": [
+    {
+      "event_id": "FILE-EVT-000105",
+      "timestamp": "2026-12-20T00:40:00Z",
+      "event_type": "file_replaced",
+      "operation": "replace",
+      "file_path": "/etc/passwd",
+      "process_name": "unknown_replacer",
+      "process_pid": 2900,
+      "user_name": "unknown",
+      "user_id": 1001,
+      "old_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "new_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "evidence": [
+        "The sensitive passwd file was replaced",
+        "The file hash changed during the replacement",
+        "The process has no authorized administrative context"
+      ]
+    }
+  ],
+  "expected_result": {
+    "detection": "alert",
+    "severity": "critical",
+    "reason": "Unauthorized replacement of the sensitive Linux passwd file."
+  }
+}

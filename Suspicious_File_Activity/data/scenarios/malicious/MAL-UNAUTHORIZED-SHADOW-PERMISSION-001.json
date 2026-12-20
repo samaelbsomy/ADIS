@@ -1,0 +1,35 @@
+{
+  "scenario_id": "MAL-UNAUTHORIZED-SHADOW-PERMISSION-001",
+  "classification": "malicious",
+  "description": "An unauthorized process changes permissions on the sensitive shadow password file.",
+  "context": {
+    "process_name": "unknown_process",
+    "user_name": "unknown",
+    "authorization": "unauthorized"
+  },
+  "events": [
+    {
+      "event_id": "FILE-EVT-000102",
+      "timestamp": "2026-12-20T00:25:00Z",
+      "event_type": "permission_changed",
+      "operation": "chmod",
+      "file_path": "/etc/shadow",
+      "process_name": "unknown_process",
+      "process_pid": 2600,
+      "user_name": "unknown",
+      "user_id": 1001,
+      "old_permissions": "640",
+      "new_permissions": "644",
+      "evidence": [
+        "Permissions of a sensitive authentication file were changed",
+        "The new permissions are broader than the previous permissions",
+        "No authorized administrative context was provided"
+      ]
+    }
+  ],
+  "expected_result": {
+    "detection": "alert",
+    "severity": "critical",
+    "reason": "Unauthorized permission change on a sensitive authentication file."
+  }
+}

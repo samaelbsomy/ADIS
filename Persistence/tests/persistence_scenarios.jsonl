@@ -1,0 +1,10 @@
+{"scenario_id":"SC-001","category":"systemd","label":"attack","event":"service_created","path":"/tmp/unknown.service","authorized":false,"severity":"high"}
+{"scenario_id":"SC-002","category":"systemd","label":"benign","event":"service_created","path":"/usr/lib/systemd/system/backup.service","authorized":true,"severity":"low"}
+{"scenario_id":"SC-003","category":"cron","label":"attack","event":"cron_modified","path":"/var/spool/cron/crontabs/unknown","authorized":false,"severity":"high"}
+{"scenario_id":"SC-004","category":"cron","label":"benign","event":"cron_modified","path":"/etc/cron.daily/backup","authorized":true,"severity":"low"}
+{"scenario_id":"SC-005","category":"shell_startup","label":"attack","event":"startup_modified","path":"/home/testuser/.bashrc","authorized":false,"severity":"medium"}
+{"scenario_id":"SC-006","category":"shell_startup","label":"benign","event":"startup_modified","path":"/home/testuser/.bashrc","authorized":true,"severity":"low"}
+{"scenario_id":"SC-007","category":"ssh_keys","label":"attack","event":"ssh_key_added","path":"/home/testuser/.ssh/authorized_keys","authorized":false,"severity":"high"}
+{"scenario_id":"SC-008","category":"ssh_keys","label":"benign","event":"ssh_key_added","path":"/home/testuser/.ssh/authorized_keys","authorized":true,"severity":"low"}
+{"scenario_id":"SC-009","category":"systemd_timer","label":"attack","event":"timer_created","path":"/etc/systemd/system/unknown.timer","authorized":false,"severity":"high"}
+{"scenario_id":"SC-010","category":"systemd_timer","label":"benign","event":"timer_created","path":"/usr/lib/systemd/system/logrotate.timer","authorized":true,"severity":"low"}

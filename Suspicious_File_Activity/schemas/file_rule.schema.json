@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://security-immune-system.local/schemas/file_rule.schema.json",
+  "title": "Suspicious File Activity Rule",
+  "description": "Validation schema for known suspicious file activity detection rules.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "rule_id",
+    "name",
+    "description",
+    "category",
+    "severity",
+    "enabled",
+    "conditions",
+    "evidence_required",
+    "response",
+    "version"
+  ],
+  "properties": {
+    "rule_id": {
+      "type": "string",
+      "pattern": "^FILE-[0-9]{3}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 3
+    },
+    "description": {
+      "type": "string",
+      "minLength": 10
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "sensitive_file_modification",
+        "permission_change",
+        "ownership_change",
+        "sensitive_file_deletion",
+        "suspicious_file_replacement",
+        "suspicious_file_creation",
+        "symlink_manipulation"
+      ]
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "conditions": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "event_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "file_created",
+              "file_modified",
+              "file_deleted",
+              "permission_changed",
+              "ownership_changed",
+              "file_replaced",
+              "symlink_created",
+              "symlink_modified"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "create",
+              "modify",
+              "delete",
+              "chmod",
+              "chown",
+              "replace",
+              "symlink_create",
+              "symlink_modify"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "sensitive_paths": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^/"
+          },
+          "uniqueItems": true
+        },
+        "authorization_required": {
+          "type": "boolean"
+        },
+        "process_allowlist": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "path_prefixes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^/.+/$"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "evidence_required": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "response": {
+      "type": "string",
+      "enum": [
+        "alert",
+        "manual_review",
+        "log_only"
+      ]
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    }
+  }
+}

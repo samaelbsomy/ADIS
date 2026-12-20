@@ -1,0 +1,11 @@
+[Unit]
+Description=PersistenceGuard Integration Test
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/demo.py
+User=root
+WorkingDirectory=/opt
+
+[Install]
+WantedBy=multi-user.target

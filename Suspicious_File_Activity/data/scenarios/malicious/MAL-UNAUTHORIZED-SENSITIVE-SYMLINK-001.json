@@ -1,0 +1,34 @@
+{
+  "scenario_id": "MAL-UNAUTHORIZED-SENSITIVE-SYMLINK-001",
+  "classification": "malicious",
+  "description": "An unauthorized process creates a symbolic link in a sensitive system configuration directory.",
+  "context": {
+    "process_name": "unknown_linker",
+    "user_name": "unknown",
+    "authorization": "unauthorized"
+  },
+  "events": [
+    {
+      "event_id": "FILE-EVT-000107",
+      "timestamp": "2026-12-20T00:50:00Z",
+      "event_type": "symlink_created",
+      "operation": "symlink_create",
+      "file_path": "/etc/pam.d/unauthorized-link",
+      "process_name": "unknown_linker",
+      "process_pid": 3100,
+      "user_name": "unknown",
+      "user_id": 1001,
+      "symlink_target": "/tmp/untrusted.conf",
+      "evidence": [
+        "A symbolic link was created inside a sensitive configuration directory",
+        "The link points to an untrusted temporary location",
+        "No authorized administrative context was provided"
+      ]
+    }
+  ],
+  "expected_result": {
+    "detection": "alert",
+    "severity": "high",
+    "reason": "Unauthorized symbolic link creation in a sensitive system directory."
+  }
+}

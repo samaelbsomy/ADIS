@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://security-immune-system.local/schemas/network_ioc.schema.json",
+  "title": "Network Threat Intelligence Indicators",
+  "description": "Schema for validating network threat intelligence indicators",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "description",
+    "indicators"
+  ],
+  "properties": {
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "indicators": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "indicator_id",
+          "indicator_type",
+          "value",
+          "threat_category",
+          "confidence",
+          "source",
+          "status",
+          "description"
+        ],
+        "properties": {
+          "indicator_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "indicator_type": {
+            "enum": ["ipv4", "ipv6"]
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1
+          },
+          "threat_category": {
+            "type": "string",
+            "minLength": 1
+          },
+          "confidence": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": ["active", "inactive", "expired"]
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "indicator_type": {
+                  "const": "ipv4"
+                }
+              },
+              "required": ["indicator_type"]
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "format": "ipv4"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "indicator_type": {
+                  "const": "ipv6"
+                }
+              },
+              "required": ["indicator_type"]
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "format": "ipv6"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "scenario_id": "MAL-DOMAIN-SCENARIO-001",
+  "description": "Synthetic DNS query for a known malicious domain indicator",
+  "expected_classification": "malicious",
+  "events": [
+    {
+      "event_id": "MAL-DOMAIN-001",
+      "timestamp": "2026-12-07T00:00:00Z",
+      "event_type": "dns_query",
+      "protocol": "UDP",
+      "direction": "outbound",
+      "source_ip": "192.0.2.25",
+      "destination_ip": "192.0.2.53",
+      "destination_port": 53,
+      "domain": "suspicious-update.example.test",
+      "process_name": "unknown-client"
+    }
+  ]
+}

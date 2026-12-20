@@ -1,0 +1,31 @@
+{
+  "scenario_id": "BENIGN-APT-UPDATE-001",
+  "classification": "benign",
+  "description": "Authorized package update modifies a system configuration file.",
+  "context": {
+    "process_name": "apt",
+    "user_name": "root",
+    "authorization": "authorized_package_management"
+  },
+  "events": [
+    {
+      "event_id": "FILE-EVT-000001",
+      "timestamp": "2026-12-20T00:00:00Z",
+      "event_type": "file_modified",
+      "operation": "modify",
+      "file_path": "/etc/hosts",
+      "process_name": "apt",
+      "process_pid": 1200,
+      "user_name": "root",
+      "user_id": 0,
+      "evidence": [
+        "Change occurred during an authorized package update",
+        "Process context identifies apt"
+      ]
+    }
+  ],
+  "expected_result": {
+    "detection": "no_alert",
+    "reason": "Authorized package management activity."
+  }
+}

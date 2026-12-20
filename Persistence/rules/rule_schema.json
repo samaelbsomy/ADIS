@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PersistenceGuard Detection Rule",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "rule_id",
+    "name",
+    "version",
+    "category",
+    "enabled",
+    "severity",
+    "description",
+    "conditions",
+    "evidence",
+    "decision",
+    "response"
+  ],
+  "properties": {
+    "rule_id": {
+      "type": "string",
+      "pattern": "^PERSIST-[0-9]{3}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 3
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "systemd",
+        "cron",
+        "shell_startup",
+        "ssh_keys",
+        "systemd_timer"
+      ]
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "description": {
+      "type": "string"
+    },
+    "conditions": {
+      "type": "object",
+      "required": [
+        "event",
+        "authorized"
+      ],
+      "properties": {
+        "event": {
+          "type": "string"
+        },
+        "path_contains": {
+          "type": "string"
+        },
+        "authorized": {
+          "type": "boolean"
+        },
+        "analysis_status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "risk_level": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "unknown"
+          ]
+        },
+        "indicators_any": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "allow",
+        "alert",
+        "review"
+      ]
+    },
+    "response": {
+      "type": "string",
+      "enum": [
+        "log",
+        "notify",
+        "manual_review"
+      ]
+    }
+  }
+}

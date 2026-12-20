@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "module": "Persistence Mechanisms",
+  "platform": "Ubuntu Linux",
+  "threat_categories": [
+    {
+      "id": "PERSIST-001",
+      "name": "Systemd Services",
+      "suspicious_indicators": [
+        "Unexpected service creation",
+        "Unauthorized service modification",
+        "Execution from unusual paths"
+      ],
+      "benign_cases": [
+        "Authorized service installation",
+        "Approved service update"
+      ]
+    },
+    {
+      "id": "PERSIST-002",
+      "name": "Cron Jobs",
+      "suspicious_indicators": [
+        "Unexpected scheduled task",
+        "Unauthorized cron modification"
+      ],
+      "benign_cases": [
+        "Approved maintenance task",
+        "Authorized backup schedule"
+      ]
+    },
+    {
+      "id": "PERSIST-003",
+      "name": "Shell Startup Files",
+      "suspicious_indicators": [
+        "Unexpected startup command",
+        "Unauthorized configuration change"
+      ],
+      "benign_cases": [
+        "Normal shell configuration",
+        "Approved environment update"
+      ]
+    },
+    {
+      "id": "PERSIST-004",
+      "name": "SSH Authorized Keys",
+      "suspicious_indicators": [
+        "Unexpected SSH key addition",
+        "Unauthorized key modification"
+      ],
+      "benign_cases": [
+        "Authorized administrator key",
+        "Approved key rotation"
+      ]
+    },
+    {
+      "id": "PERSIST-005",
+      "name": "Systemd Timers",
+      "suspicious_indicators": [
+        "Unexpected timer creation",
+        "Unauthorized timer modification"
+      ],
+      "benign_cases": [
+        "Approved maintenance timer",
+        "Trusted package timer"
+      ]
+    }
+  ]
+}

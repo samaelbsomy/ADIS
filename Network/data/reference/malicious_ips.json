@@ -1,0 +1,16 @@
+{
+  "version": "1.0",
+  "description": "Synthetic IP indicators for Network Threats testing",
+  "indicators": [
+    {
+      "indicator_id": "IOC-IP-001",
+      "indicator_type": "ipv4",
+      "value": "203.0.113.77",
+      "threat_category": "known_malicious_ip",
+      "confidence": 95,
+      "source": "synthetic_test_data",
+      "status": "active",
+      "description": "Synthetic indicator used to test known malicious IP detection"
+    }
+  ]
+}
