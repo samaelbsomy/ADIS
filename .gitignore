@@ -24,3 +24,9 @@ data/raw/
 data/processed/
 data/reports/*.jsonl
 data/reports/adis_run_summary.json
+
+# Python package build metadata
+*.egg-info/
+
+# Task04 distribution archive
+ADIS_Task04_Enforcement_Verification_Recovery.zip
