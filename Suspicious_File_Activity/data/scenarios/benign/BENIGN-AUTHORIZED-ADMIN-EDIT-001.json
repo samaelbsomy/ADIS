@@ -1,0 +1,31 @@
+{
+  "scenario_id": "BENIGN-AUTHORIZED-ADMIN-EDIT-001",
+  "classification": "benign",
+  "description": "An authorized administrator edits SSH server configuration.",
+  "context": {
+    "process_name": "vim",
+    "user_name": "root",
+    "authorization": "approved_administrator_change"
+  },
+  "events": [
+    {
+      "event_id": "FILE-EVT-000002",
+      "timestamp": "2026-12-20T00:05:00Z",
+      "event_type": "file_modified",
+      "operation": "modify",
+      "file_path": "/etc/ssh/sshd_config",
+      "process_name": "vim",
+      "process_pid": 1300,
+      "user_name": "root",
+      "user_id": 0,
+      "evidence": [
+        "Administrator change was approved",
+        "Modification was performed using an interactive editor"
+      ]
+    }
+  ],
+  "expected_result": {
+    "detection": "no_alert",
+    "reason": "The file modification is associated with an authorized administrator change."
+  }
+}

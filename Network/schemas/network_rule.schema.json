@@ -1,0 +1,484 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Network Threat Detection Rule",
+  "description": "Schema for validating known network threat detection rules",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "rule_id",
+    "name",
+    "description",
+    "version",
+    "threat_category",
+    "severity",
+    "enabled",
+    "conditions",
+    "evidence",
+    "source",
+    "status"
+  ],
+  "properties": {
+    "rule_id": {
+      "type": "string",
+      "pattern": "^NET-[0-9]{3,}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "threat_category": {
+      "type": "string",
+      "enum": [
+        "known_malicious_ip",
+        "known_malicious_domain",
+        "suspicious_beaconing",
+        "network_scanning",
+        "suspicious_outbound_connection",
+        "known_malicious_network_indicator"
+      ]
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "conditions": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "match": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "source_ip": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "ipv4"
+                },
+                {
+                  "type": "string",
+                  "format": "ipv6"
+                }
+              ]
+            },
+            "destination_ip": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "ipv4"
+                },
+                {
+                  "type": "string",
+                  "format": "ipv6"
+                }
+              ]
+            },
+            "domain": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 253
+            },
+            "source_port": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "destination_port": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "protocol": {
+              "enum": [
+                "TCP",
+                "UDP",
+                "ICMP",
+                "OTHER"
+              ]
+            },
+            "direction": {
+              "enum": [
+                "inbound",
+                "outbound",
+                "internal",
+                "unknown"
+              ]
+            },
+            "process_name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "connection_status": {
+              "enum": [
+                "established",
+                "attempted",
+                "failed",
+                "closed",
+                "unknown"
+              ]
+            }
+          }
+        },
+        "behavior": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "window_seconds": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "min_connections": {
+              "type": "integer",
+              "minimum": 2
+            },
+            "min_unique_ports": {
+              "type": "integer",
+              "minimum": 2
+            },
+            "min_unique_destinations": {
+              "type": "integer",
+              "minimum": 2
+            },
+            "max_interval_deviation_percent": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        },
+        "indicator_ref": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "indicator_id",
+            "indicator_type"
+          ],
+          "properties": {
+            "indicator_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "indicator_type": {
+              "enum": [
+                "ipv4",
+                "ipv6",
+                "domain"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "inactive",
+        "deprecated"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "threat_category": {
+            "const": "known_malicious_ip"
+          }
+        },
+        "required": [
+          "threat_category"
+        ]
+      },
+      "then": {
+        "properties": {
+          "conditions": {
+            "required": [
+              "indicator_ref"
+            ],
+            "properties": {
+              "indicator_ref": {
+                "properties": {
+                  "indicator_type": {
+                    "enum": [
+                      "ipv4",
+                      "ipv6"
+                    ]
+                  }
+                }
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "match"
+                  ]
+                },
+                {
+                  "required": [
+                    "behavior"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "threat_category": {
+            "const": "known_malicious_domain"
+          }
+        },
+        "required": [
+          "threat_category"
+        ]
+      },
+      "then": {
+        "properties": {
+          "conditions": {
+            "required": [
+              "indicator_ref"
+            ],
+            "properties": {
+              "indicator_ref": {
+                "properties": {
+                  "indicator_type": {
+                    "enum": [
+                      "domain"
+                    ]
+                  }
+                }
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "match"
+                  ]
+                },
+                {
+                  "required": [
+                    "behavior"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "threat_category": {
+            "const": "suspicious_beaconing"
+          }
+        },
+        "required": [
+          "threat_category"
+        ]
+      },
+      "then": {
+        "properties": {
+          "conditions": {
+            "required": [
+              "behavior"
+            ],
+            "properties": {
+              "behavior": {
+                "required": [
+                  "window_seconds",
+                  "min_connections"
+                ]
+              }
+            },
+            "not": {
+              "required": [
+                "match"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "threat_category": {
+            "const": "network_scanning"
+          }
+        },
+        "required": [
+          "threat_category"
+        ]
+      },
+      "then": {
+        "properties": {
+          "conditions": {
+            "required": [
+              "behavior"
+            ],
+            "properties": {
+              "behavior": {
+                "required": [
+                  "window_seconds"
+                ],
+                "anyOf": [
+                  {
+                    "required": [
+                      "min_unique_ports"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "min_unique_destinations"
+                    ]
+                  }
+                ]
+              }
+            },
+            "not": {
+              "required": [
+                "match"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "threat_category": {
+            "const": "suspicious_outbound_connection"
+          }
+        },
+        "required": [
+          "threat_category"
+        ]
+      },
+      "then": {
+        "properties": {
+          "conditions": {
+            "required": [
+              "match"
+            ],
+            "properties": {
+              "match": {
+                "required": [
+                  "direction"
+                ],
+                "properties": {
+                  "direction": {
+                    "const": "outbound"
+                  }
+                },
+                "anyOf": [
+                  {
+                    "required": [
+                      "destination_port"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "process_name"
+                    ]
+                  }
+                ]
+              }
+            },
+            "not": {
+              "required": [
+                "behavior"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "threat_category": {
+            "const": "known_malicious_network_indicator"
+          }
+        },
+        "required": [
+          "threat_category"
+        ]
+      },
+      "then": {
+        "properties": {
+          "conditions": {
+            "required": [
+              "indicator_ref"
+            ],
+            "properties": {
+              "indicator_ref": {
+                "properties": {
+                  "indicator_type": {
+                    "enum": [
+                      "ipv4",
+                      "ipv6",
+                      "domain"
+                    ]
+                  }
+                }
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "match"
+                  ]
+                },
+                {
+                  "required": [
+                    "behavior"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

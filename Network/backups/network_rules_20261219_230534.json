@@ -1,0 +1,134 @@
+{
+  "version": "1.0",
+  "description": "Initial network-based threat detection rules",
+  "rules": [
+    {
+      "rule_id": "NET-001",
+      "name": "Known Malicious IP",
+      "description": "Detects network events associated with a known malicious IP indicator",
+      "version": "1.0.0",
+      "threat_category": "known_malicious_ip",
+      "severity": "high",
+      "enabled": true,
+      "conditions": {
+        "indicator_ref": {
+          "indicator_id": "IOC-IP-001",
+          "indicator_type": "ipv4"
+        }
+      },
+      "evidence": [
+        "Event destination IP matches a referenced IP indicator",
+        "Referenced indicator is expected to be active"
+      ],
+      "source": "network_ioc_reference",
+      "status": "active"
+    },
+    {
+      "rule_id": "NET-002",
+      "name": "Known Malicious Domain",
+      "description": "Detects DNS activity associated with a known malicious domain indicator",
+      "version": "1.0.0",
+      "threat_category": "known_malicious_domain",
+      "severity": "high",
+      "enabled": true,
+      "conditions": {
+        "indicator_ref": {
+          "indicator_id": "IOC-DOMAIN-001",
+          "indicator_type": "domain"
+        }
+      },
+      "evidence": [
+        "DNS query domain matches a referenced domain indicator",
+        "Referenced indicator is expected to be active"
+      ],
+      "source": "domain_ioc_reference",
+      "status": "active"
+    },
+    {
+      "rule_id": "NET-003",
+      "name": "Suspicious Beaconing",
+      "description": "Detects repeated network connections with potentially regular intervals",
+      "version": "1.0.0",
+      "threat_category": "suspicious_beaconing",
+      "severity": "medium",
+      "enabled": true,
+      "conditions": {
+        "behavior": {
+          "window_seconds": 300,
+          "min_connections": 5,
+          "max_interval_deviation_percent": 10
+        }
+      },
+      "evidence": [
+        "Repeated connections observed within the configured time window",
+        "Connection intervals show low deviation from a regular pattern"
+      ],
+      "source": "network_behavior_analysis",
+      "status": "active"
+    },
+    {
+      "rule_id": "NET-004",
+      "name": "Network Scanning",
+      "description": "Detects a source contacting multiple destination ports or destinations within a time window",
+      "version": "1.0.0",
+      "threat_category": "network_scanning",
+      "severity": "medium",
+      "enabled": true,
+      "conditions": {
+        "behavior": {
+          "window_seconds": 60,
+          "min_unique_ports": 10,
+          "min_unique_destinations": 5
+        }
+      },
+      "evidence": [
+        "Multiple unique destination ports or destinations observed",
+        "Activity exceeded the configured scanning thresholds"
+      ],
+      "source": "network_behavior_analysis",
+      "status": "active"
+    },
+    {
+      "rule_id": "NET-005",
+      "name": "Suspicious Outbound Connection",
+      "description": "Detects outbound connections involving configured unusual destination ports or processes",
+      "version": "1.0.0",
+      "threat_category": "suspicious_outbound_connection",
+      "severity": "medium",
+      "enabled": false,
+      "conditions": {
+        "match": {
+          "direction": "outbound",
+          "destination_port": 8443
+        }
+      },
+      "evidence": [
+        "Outbound connection uses a configured destination port of interest",
+        "Port usage alone is not sufficient to establish malicious activity"
+      ],
+      "source": "network_connection_analysis",
+      "status": "active"
+    },
+    {
+      "rule_id": "NET-006",
+      "name": "Known Malicious Network Indicator",
+      "description": "Reserved for future distinct network indicators; currently disabled to avoid duplicate detection with NET-001",
+      "version": "1.0.0",
+      "threat_category": "known_malicious_network_indicator",
+      "severity": "high",
+      "enabled": false,
+      "conditions": {
+        "indicator_ref": {
+          "indicator_id": "IOC-IP-001",
+          "indicator_type": "ipv4"
+        }
+      },
+      "evidence": [
+        "Network event matches a referenced network indicator",
+        "Indicator type determines whether IP or domain event fields are evaluated"
+      ],
+      "source": "network_ioc_reference",
+      "status": "active"
+    }
+  ]
+}

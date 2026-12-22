@@ -1,0 +1,33 @@
+{
+  "scenario_id": "MAL-KNOWN-IP-001",
+  "description": "Synthetic outbound connections to a known malicious IP indicator, including an established connection and a connection attempt",
+  "expected_classification": "malicious",
+  "events": [
+    {
+      "event_id": "MAL-IP-001",
+      "timestamp": "2026-12-07T02:10:00Z",
+      "event_type": "connection",
+      "protocol": "TCP",
+      "direction": "outbound",
+      "source_ip": "192.0.2.10",
+      "source_port": 53001,
+      "destination_ip": "203.0.113.77",
+      "destination_port": 443,
+      "process_name": "unknown-client",
+      "connection_status": "established"
+    },
+    {
+      "event_id": "MAL-IP-002",
+      "timestamp": "2026-12-07T02:11:00Z",
+      "event_type": "connection_attempt",
+      "protocol": "TCP",
+      "direction": "outbound",
+      "source_ip": "192.0.2.10",
+      "source_port": 53002,
+      "destination_ip": "203.0.113.77",
+      "destination_port": 8080,
+      "process_name": "unknown-client",
+      "connection_status": "attempted"
+    }
+  ]
+}

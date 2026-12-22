@@ -1,0 +1,233 @@
+{
+  "version": "1.0.0",
+  "description": "Known suspicious file activity detection rules.",
+  "rules": [
+    {
+      "rule_id": "FILE-001",
+      "name": "Sensitive File Modification",
+      "description": "Detects unauthorized modification of sensitive Linux files.",
+      "category": "sensitive_file_modification",
+      "severity": "critical",
+      "enabled": true,
+      "conditions": {
+        "event_types": [
+          "file_modified"
+        ],
+        "operations": [
+          "modify"
+        ],
+        "sensitive_paths": [
+          "/etc/passwd",
+          "/etc/shadow",
+          "/etc/group",
+          "/etc/gshadow",
+          "/etc/sudoers",
+          "/etc/hosts",
+          "/etc/ssh/sshd_config",
+          "/etc/ld.so.preload",
+          "/etc/security/limits.conf"
+        ],
+        "authorization_required": true
+      },
+      "evidence_required": [
+        "file_path",
+        "operation",
+        "process_name",
+        "user_name"
+      ],
+      "response": "manual_review",
+      "version": "1.0.0"
+    },
+    {
+      "rule_id": "FILE-002",
+      "name": "Sensitive File Permission Change",
+      "description": "Detects unauthorized permission changes on sensitive files.",
+      "category": "permission_change",
+      "severity": "critical",
+      "enabled": true,
+      "conditions": {
+        "event_types": [
+          "permission_changed"
+        ],
+        "operations": [
+          "chmod"
+        ],
+        "sensitive_paths": [
+          "/etc/shadow",
+          "/etc/gshadow",
+          "/etc/sudoers",
+          "/etc/ssh/sshd_config"
+        ],
+        "authorization_required": true
+      },
+      "evidence_required": [
+        "file_path",
+        "old_permissions",
+        "new_permissions",
+        "user_name"
+      ],
+      "response": "manual_review",
+      "version": "1.0.0"
+    },
+    {
+      "rule_id": "FILE-003",
+      "name": "Sensitive File Deletion",
+      "description": "Detects unauthorized deletion of sensitive Linux files.",
+      "category": "sensitive_file_deletion",
+      "severity": "critical",
+      "enabled": true,
+      "conditions": {
+        "event_types": [
+          "file_deleted"
+        ],
+        "operations": [
+          "delete"
+        ],
+        "sensitive_paths": [
+          "/etc/passwd",
+          "/etc/shadow",
+          "/etc/group",
+          "/etc/gshadow",
+          "/etc/sudoers",
+          "/etc/hosts",
+          "/etc/ssh/sshd_config",
+          "/etc/ld.so.preload",
+          "/etc/security/limits.conf"
+        ],
+        "authorization_required": true
+      },
+      "evidence_required": [
+        "file_path",
+        "operation",
+        "process_name",
+        "user_name"
+      ],
+      "response": "manual_review",
+      "version": "1.0.0"
+    },
+    {
+      "rule_id": "FILE-004",
+      "name": "Suspicious Sensitive File Replacement",
+      "description": "Detects unauthorized replacement of sensitive Linux files.",
+      "category": "suspicious_file_replacement",
+      "severity": "critical",
+      "enabled": true,
+      "conditions": {
+        "event_types": [
+          "file_replaced"
+        ],
+        "operations": [
+          "replace"
+        ],
+        "sensitive_paths": [
+          "/etc/passwd",
+          "/etc/shadow",
+          "/etc/group",
+          "/etc/gshadow",
+          "/etc/sudoers",
+          "/etc/hosts",
+          "/etc/ssh/sshd_config",
+          "/etc/ld.so.preload",
+          "/etc/security/limits.conf"
+        ],
+        "authorization_required": true
+      },
+      "evidence_required": [
+        "file_path",
+        "old_hash",
+        "new_hash",
+        "process_name"
+      ],
+      "response": "manual_review",
+      "version": "1.0.0"
+    },
+    {
+      "rule_id": "FILE-005",
+      "name": "Unauthorized Sensitive Directory File Creation",
+      "description": "Detects unauthorized file creation inside the sensitive PAM configuration directory.",
+      "category": "suspicious_file_creation",
+      "severity": "high",
+      "enabled": true,
+      "conditions": {
+        "event_types": [
+          "file_created"
+        ],
+        "operations": [
+          "create"
+        ],
+        "path_prefixes": [
+          "/etc/pam.d/"
+        ],
+        "authorization_required": true
+      },
+      "evidence_required": [
+        "file_path",
+        "new_hash",
+        "process_name",
+        "user_name"
+      ],
+      "response": "manual_review",
+      "version": "1.0.0"
+    },
+    {
+      "rule_id": "FILE-006",
+      "name": "Sensitive File Ownership Change",
+      "description": "Detects unauthorized ownership changes on sensitive Linux files.",
+      "category": "ownership_change",
+      "severity": "critical",
+      "enabled": true,
+      "conditions": {
+        "event_types": [
+          "ownership_changed"
+        ],
+        "operations": [
+          "chown"
+        ],
+        "sensitive_paths": [
+          "/etc/shadow",
+          "/etc/gshadow",
+          "/etc/sudoers"
+        ],
+        "authorization_required": true
+      },
+      "evidence_required": [
+        "file_path",
+        "old_owner",
+        "new_owner",
+        "user_name"
+      ],
+      "response": "manual_review",
+      "version": "1.0.0"
+    },
+    {
+      "rule_id": "FILE-007",
+      "name": "Sensitive Directory Symlink Manipulation",
+      "description": "Detects unauthorized symlink creation or modification inside the sensitive PAM configuration directory.",
+      "category": "symlink_manipulation",
+      "severity": "high",
+      "enabled": true,
+      "conditions": {
+        "event_types": [
+          "symlink_created",
+          "symlink_modified"
+        ],
+        "operations": [
+          "symlink_create",
+          "symlink_modify"
+        ],
+        "path_prefixes": [
+          "/etc/pam.d/"
+        ],
+        "authorization_required": true
+      },
+      "evidence_required": [
+        "file_path",
+        "symlink_target",
+        "process_name",
+        "user_name"
+      ],
+      "response": "manual_review",
+      "version": "1.0.0"
+    }
+  ]
+}

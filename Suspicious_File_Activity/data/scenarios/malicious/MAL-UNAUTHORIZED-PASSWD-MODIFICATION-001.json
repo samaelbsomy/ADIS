@@ -1,0 +1,33 @@
+{
+  "scenario_id": "MAL-UNAUTHORIZED-PASSWD-MODIFICATION-001",
+  "classification": "malicious",
+  "description": "An unauthorized process modifies the sensitive Linux user account database.",
+  "context": {
+    "process_name": "unknown_editor",
+    "user_name": "unknown",
+    "authorization": "unauthorized"
+  },
+  "events": [
+    {
+      "event_id": "FILE-EVT-000101",
+      "timestamp": "2026-12-20T00:20:00Z",
+      "event_type": "file_modified",
+      "operation": "modify",
+      "file_path": "/etc/passwd",
+      "process_name": "unknown_editor",
+      "process_pid": 2500,
+      "user_name": "unknown",
+      "user_id": 1001,
+      "evidence": [
+        "Sensitive account database was modified",
+        "Process is not associated with an approved administrative activity",
+        "No authorization context was provided"
+      ]
+    }
+  ],
+  "expected_result": {
+    "detection": "alert",
+    "severity": "critical",
+    "reason": "Unauthorized modification of a sensitive user account file."
+  }
+}

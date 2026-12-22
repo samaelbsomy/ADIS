@@ -1,0 +1,85 @@
+{
+  "scenario_id": "MAL-SUSPICIOUS-BEACONING-001",
+  "description": "Synthetic suspicious outbound connections with regular intervals",
+  "expected_classification": "malicious",
+  "events": [
+    {
+      "event_id": "MAL-BEACON-001",
+      "timestamp": "2026-12-07T03:00:00Z",
+      "event_type": "connection",
+      "source_ip": "192.0.2.25",
+      "source_port": 54001,
+      "destination_ip": "198.51.100.77",
+      "destination_port": 443,
+      "protocol": "TCP",
+      "direction": "outbound",
+      "connection_status": "established",
+      "process_name": "unknown-client"
+    },
+    {
+      "event_id": "MAL-BEACON-002",
+      "timestamp": "2026-12-07T03:00:30Z",
+      "event_type": "connection",
+      "source_ip": "192.0.2.25",
+      "source_port": 54002,
+      "destination_ip": "198.51.100.77",
+      "destination_port": 443,
+      "protocol": "TCP",
+      "direction": "outbound",
+      "connection_status": "established",
+      "process_name": "unknown-client"
+    },
+    {
+      "event_id": "MAL-BEACON-003",
+      "timestamp": "2026-12-07T03:01:00Z",
+      "event_type": "connection",
+      "source_ip": "192.0.2.25",
+      "source_port": 54003,
+      "destination_ip": "198.51.100.77",
+      "destination_port": 443,
+      "protocol": "TCP",
+      "direction": "outbound",
+      "connection_status": "established",
+      "process_name": "unknown-client"
+    },
+    {
+      "event_id": "MAL-BEACON-004",
+      "timestamp": "2026-12-07T03:01:30Z",
+      "event_type": "connection",
+      "source_ip": "192.0.2.25",
+      "source_port": 54004,
+      "destination_ip": "198.51.100.77",
+      "destination_port": 443,
+      "protocol": "TCP",
+      "direction": "outbound",
+      "connection_status": "established",
+      "process_name": "unknown-client"
+    },
+    {
+      "event_id": "MAL-BEACON-005",
+      "timestamp": "2026-12-07T03:02:00Z",
+      "event_type": "connection",
+      "source_ip": "192.0.2.25",
+      "source_port": 54005,
+      "destination_ip": "198.51.100.77",
+      "destination_port": 443,
+      "protocol": "TCP",
+      "direction": "outbound",
+      "connection_status": "established",
+      "process_name": "unknown-client"
+    },
+    {
+      "event_id": "MAL-BEACON-006",
+      "timestamp": "2026-12-07T03:02:30Z",
+      "event_type": "connection",
+      "source_ip": "192.0.2.25",
+      "source_port": 54006,
+      "destination_ip": "198.51.100.77",
+      "destination_port": 443,
+      "protocol": "TCP",
+      "direction": "outbound",
+      "connection_status": "established",
+      "process_name": "unknown-client"
+    }
+  ]
+}

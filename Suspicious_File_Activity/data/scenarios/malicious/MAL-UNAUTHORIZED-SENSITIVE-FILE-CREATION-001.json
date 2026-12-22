@@ -1,0 +1,34 @@
+{
+  "scenario_id": "MAL-UNAUTHORIZED-SENSITIVE-FILE-CREATION-001",
+  "classification": "malicious",
+  "description": "An unauthorized process creates an unexpected file inside a sensitive system configuration directory.",
+  "context": {
+    "process_name": "unknown_writer",
+    "user_name": "unknown",
+    "authorization": "unauthorized"
+  },
+  "events": [
+    {
+      "event_id": "FILE-EVT-000106",
+      "timestamp": "2026-12-20T00:45:00Z",
+      "event_type": "file_created",
+      "operation": "create",
+      "file_path": "/etc/pam.d/unauthorized.conf",
+      "process_name": "unknown_writer",
+      "process_pid": 3000,
+      "user_name": "unknown",
+      "user_id": 1001,
+      "new_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "evidence": [
+        "An unexpected file was created in a sensitive configuration directory",
+        "The creating process is unknown",
+        "No authorized administrative context was provided"
+      ]
+    }
+  ],
+  "expected_result": {
+    "detection": "alert",
+    "severity": "high",
+    "reason": "Unauthorized file creation inside a sensitive system configuration directory."
+  }
+}

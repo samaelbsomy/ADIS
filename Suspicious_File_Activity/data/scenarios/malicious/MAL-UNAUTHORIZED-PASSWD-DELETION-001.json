@@ -1,0 +1,33 @@
+{
+  "scenario_id": "MAL-UNAUTHORIZED-PASSWD-DELETION-001",
+  "classification": "malicious",
+  "description": "An unauthorized process deletes the sensitive Linux passwd file.",
+  "context": {
+    "process_name": "unknown_process",
+    "user_name": "unknown",
+    "authorization": "unauthorized"
+  },
+  "events": [
+    {
+      "event_id": "FILE-EVT-000104",
+      "timestamp": "2026-12-20T00:35:00Z",
+      "event_type": "file_deleted",
+      "operation": "delete",
+      "file_path": "/etc/passwd",
+      "process_name": "unknown_process",
+      "process_pid": 2800,
+      "user_name": "unknown",
+      "user_id": 1001,
+      "evidence": [
+        "A sensitive system account file was deleted",
+        "The process is not associated with an authorized maintenance operation",
+        "No authorized administrative context was provided"
+      ]
+    }
+  ],
+  "expected_result": {
+    "detection": "alert",
+    "severity": "critical",
+    "reason": "Unauthorized deletion of a sensitive system account file."
+  }
+}

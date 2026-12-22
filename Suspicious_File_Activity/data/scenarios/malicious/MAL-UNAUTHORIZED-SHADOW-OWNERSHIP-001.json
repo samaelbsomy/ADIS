@@ -1,0 +1,35 @@
+{
+  "scenario_id": "MAL-UNAUTHORIZED-SHADOW-OWNERSHIP-001",
+  "classification": "malicious",
+  "description": "An unauthorized process changes ownership of the sensitive shadow password file.",
+  "context": {
+    "process_name": "unknown_process",
+    "user_name": "unknown",
+    "authorization": "unauthorized"
+  },
+  "events": [
+    {
+      "event_id": "FILE-EVT-000103",
+      "timestamp": "2026-12-20T00:30:00Z",
+      "event_type": "ownership_changed",
+      "operation": "chown",
+      "file_path": "/etc/shadow",
+      "process_name": "unknown_process",
+      "process_pid": 2700,
+      "user_name": "unknown",
+      "user_id": 1001,
+      "old_owner": "root",
+      "new_owner": "attacker",
+      "evidence": [
+        "Ownership of a sensitive authentication file was changed",
+        "The new owner is not the expected system owner",
+        "No authorized administrative context was provided"
+      ]
+    }
+  ],
+  "expected_result": {
+    "detection": "alert",
+    "severity": "critical",
+    "reason": "Unauthorized ownership change on a sensitive authentication file."
+  }
+}

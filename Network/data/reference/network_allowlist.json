@@ -1,0 +1,16 @@
+{
+  "version": "1.0",
+  "description": "Explicit trusted network behavior exceptions for testing",
+  "exceptions": [
+    {
+      "exception_id": "ALLOW-HEALTH-CHECK-001",
+      "source_ip": "192.0.2.10",
+      "destination_ip": "198.51.100.30",
+      "destination_port": 8443,
+      "protocol": "TCP",
+      "process_name": "health-check",
+      "reason": "Synthetic legitimate periodic health-check scenario",
+      "status": "active"
+    }
+  ]
+}

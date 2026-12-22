@@ -1,0 +1,147 @@
+{
+  "version": "1.0.0",
+  "description": "Reference catalog of sensitive Linux paths for file activity detection.",
+  "entries": [
+    {
+      "path": "/etc/passwd",
+      "path_type": "exact",
+      "severity": "critical",
+      "monitored_operations": [
+        "modify",
+        "delete",
+        "replace"
+      ],
+      "benign_contexts": [
+        "authorized_user_management"
+      ]
+    },
+    {
+      "path": "/etc/shadow",
+      "path_type": "exact",
+      "severity": "critical",
+      "monitored_operations": [
+        "modify",
+        "delete",
+        "replace",
+        "chmod"
+      ],
+      "benign_contexts": [
+        "authorized_password_management"
+      ]
+    },
+    {
+      "path": "/etc/group",
+      "path_type": "exact",
+      "severity": "high",
+      "monitored_operations": [
+        "modify",
+        "delete",
+        "replace"
+      ],
+      "benign_contexts": [
+        "authorized_group_management"
+      ]
+    },
+    {
+      "path": "/etc/gshadow",
+      "path_type": "exact",
+      "severity": "critical",
+      "monitored_operations": [
+        "modify",
+        "delete",
+        "replace",
+        "chmod"
+      ],
+      "benign_contexts": [
+        "authorized_group_management"
+      ]
+    },
+    {
+      "path": "/etc/sudoers",
+      "path_type": "exact",
+      "severity": "critical",
+      "monitored_operations": [
+        "modify",
+        "delete",
+        "replace",
+        "chmod",
+        "chown"
+      ],
+      "benign_contexts": [
+        "authorized_sudo_configuration"
+      ]
+    },
+    {
+      "path": "/etc/hosts",
+      "path_type": "exact",
+      "severity": "high",
+      "monitored_operations": [
+        "modify",
+        "delete",
+        "replace"
+      ],
+      "benign_contexts": [
+        "authorized_network_configuration"
+      ]
+    },
+    {
+      "path": "/etc/ssh/sshd_config",
+      "path_type": "exact",
+      "severity": "high",
+      "monitored_operations": [
+        "modify",
+        "delete",
+        "replace",
+        "chmod"
+      ],
+      "benign_contexts": [
+        "authorized_ssh_configuration"
+      ]
+    },
+    {
+      "path": "/etc/ld.so.preload",
+      "path_type": "exact",
+      "severity": "critical",
+      "monitored_operations": [
+        "create",
+        "modify",
+        "delete",
+        "replace"
+      ],
+      "benign_contexts": [
+        "authorized_system_library_configuration"
+      ]
+    },
+    {
+      "path": "/etc/security/limits.conf",
+      "path_type": "exact",
+      "severity": "medium",
+      "monitored_operations": [
+        "modify",
+        "delete",
+        "replace"
+      ],
+      "benign_contexts": [
+        "authorized_system_configuration"
+      ]
+    },
+    {
+      "path": "/etc/pam.d",
+      "path_type": "directory",
+      "severity": "critical",
+      "monitored_operations": [
+        "create",
+        "modify",
+        "delete",
+        "replace",
+        "chmod",
+        "chown",
+        "symlink_create",
+        "symlink_modify"
+      ],
+      "benign_contexts": [
+        "authorized_authentication_configuration"
+      ]
+    }
+  ]
+}

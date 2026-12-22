@@ -1,0 +1,32 @@
+{
+  "scenario_id": "BENIGN-LOG-ROTATION-001",
+  "classification": "benign",
+  "description": "A scheduled logrotate process performs normal log rotation.",
+  "context": {
+    "process_name": "logrotate",
+    "user_name": "root",
+    "authorization": "authorized_log_maintenance"
+  },
+  "events": [
+    {
+      "event_id": "FILE-EVT-000003",
+      "timestamp": "2026-12-20T00:10:00Z",
+      "event_type": "file_replaced",
+      "operation": "replace",
+      "file_path": "/var/log/example.log",
+      "process_name": "logrotate",
+      "process_pid": 1400,
+      "user_name": "root",
+      "user_id": 0,
+      "evidence": [
+        "Operation was initiated by the scheduled logrotate process",
+        "Target is an application log file",
+        "Rotation is part of authorized log maintenance"
+      ]
+    }
+  ],
+  "expected_result": {
+    "detection": "no_alert",
+    "reason": "Expected log rotation activity performed by an authorized maintenance process."
+  }
+}

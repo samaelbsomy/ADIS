@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://security-immune-system.local/schemas/network_allowlist.schema.json",
+  "title": "Network Allowlist Schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "description",
+    "exceptions"
+  ],
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "exceptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "exception_id",
+          "source_ip",
+          "destination_ip",
+          "destination_port",
+          "protocol",
+          "process_name",
+          "reason",
+          "status"
+        ],
+        "properties": {
+          "exception_id": {
+            "type": "string",
+            "pattern": "^ALLOW-[A-Z0-9-]+$"
+          },
+          "source_ip": {
+            "type": "string",
+            "anyOf": [
+              {"format": "ipv4"},
+              {"format": "ipv6"}
+            ]
+          },
+          "destination_ip": {
+            "type": "string",
+            "anyOf": [
+              {"format": "ipv4"},
+              {"format": "ipv6"}
+            ]
+          },
+          "destination_port": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "protocol": {
+            "enum": ["TCP", "UDP", "ICMP", "OTHER"]
+          },
+          "process_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": ["active", "inactive"]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "version": "1.0",
+  "description": "Synthetic domain indicators for Network Threats testing",
+  "indicators": [
+    {
+      "indicator_id": "IOC-DOMAIN-001",
+      "indicator_type": "domain",
+      "value": "suspicious-update.example.test",
+      "threat_category": "known_malicious_domain",
+      "confidence": 95,
+      "source": "synthetic_test_data",
+      "status": "active",
+      "description": "Synthetic domain indicator used to test malicious domain detection"
+    }
+  ]
+}

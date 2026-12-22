@@ -1,0 +1,208 @@
+{
+  "rules_version": "1.0.0",
+  "rules": [
+    {
+      "rule_id": "PERSIST-101",
+      "name": "Unauthorized Systemd Service",
+      "version": "1.0.0",
+      "category": "systemd",
+      "enabled": true,
+      "severity": "high",
+      "description": "Detect unauthorized systemd service creation",
+      "conditions": {
+        "event": "service_created",
+        "authorized": false
+      },
+      "evidence": [
+        "Unexpected service creation",
+        "Service authorization status is false"
+      ],
+      "decision": "alert",
+      "response": "manual_review"
+    },
+    {
+      "rule_id": "PERSIST-102",
+      "name": "Unauthorized Cron Modification",
+      "version": "1.0.0",
+      "category": "cron",
+      "enabled": true,
+      "severity": "high",
+      "description": "Detect unauthorized cron modifications",
+      "conditions": {
+        "event": "cron_modified",
+        "authorized": false
+      },
+      "evidence": [
+        "Unexpected scheduled task modification",
+        "Authorization status is false"
+      ],
+      "decision": "alert",
+      "response": "manual_review"
+    },
+    {
+      "rule_id": "PERSIST-103",
+      "name": "Suspicious Shell Startup Modification",
+      "version": "1.0.0",
+      "category": "shell_startup",
+      "enabled": true,
+      "severity": "medium",
+      "description": "Detect unauthorized shell startup changes",
+      "conditions": {
+        "event": "startup_modified",
+        "authorized": false
+      },
+      "evidence": [
+        "Unexpected startup configuration change",
+        "Authorization status is false"
+      ],
+      "decision": "alert",
+      "response": "manual_review"
+    },
+    {
+      "rule_id": "PERSIST-104",
+      "name": "Unauthorized SSH Key Addition",
+      "version": "1.0.0",
+      "category": "ssh_keys",
+      "enabled": true,
+      "severity": "high",
+      "description": "Detect unauthorized SSH key additions",
+      "conditions": {
+        "event": "ssh_key_added",
+        "authorized": false
+      },
+      "evidence": [
+        "Unexpected SSH key addition",
+        "Authorization status is false"
+      ],
+      "decision": "alert",
+      "response": "manual_review"
+    },
+    {
+      "rule_id": "PERSIST-105",
+      "name": "Unauthorized Systemd Timer",
+      "version": "1.0.0",
+      "category": "systemd_timer",
+      "enabled": true,
+      "severity": "high",
+      "description": "Detect unauthorized systemd timer creation",
+      "conditions": {
+        "event": "timer_created",
+        "authorized": false
+      },
+      "evidence": [
+        "Unexpected timer creation",
+        "Authorization status is false"
+      ],
+      "decision": "alert",
+      "response": "manual_review"
+    },
+    {
+      "rule_id": "PERSIST-106",
+      "name": "High Risk Systemd Service Indicators",
+      "version": "1.0.0",
+      "category": "systemd",
+      "enabled": true,
+      "severity": "high",
+      "description": "Detect unauthorized systemd services with high-risk analyzer indicators",
+      "conditions": {
+        "event": "service_created",
+        "authorized": false,
+        "analysis_status": "analyzed",
+        "risk_level": "high",
+        "indicators_any": [
+          "execstart_uses_temporary_location",
+          "service_file_is_world_writable",
+          "execstart_contains_network_or_encoding_tool"
+        ]
+      },
+      "evidence": [
+        "Unauthorized systemd service creation",
+        "Systemd analyzer completed successfully",
+        "High risk level detected",
+        "At least one high-risk indicator matched"
+      ],
+      "decision": "alert",
+      "response": "manual_review"
+    },
+    {
+      "rule_id": "PERSIST-107",
+      "name": "Suspicious Cron Command Indicators",
+      "version": "1.0.0",
+      "category": "cron",
+      "enabled": true,
+      "severity": "medium",
+      "description": "Detect unauthorized cron changes with suspicious command indicators",
+      "conditions": {
+        "event": "cron_modified",
+        "authorized": false,
+        "analysis_status": "analyzed",
+        "risk_level": "medium",
+        "indicators_any": [
+          "cron_uses_temporary_executable",
+          "cron_uses_network_or_encoding_tool",
+          "cron_shell_command_string"
+        ]
+      },
+      "evidence": [
+        "Unauthorized cron modification",
+        "Cron analyzer completed successfully",
+        "Suspicious scheduled command indicator detected"
+      ],
+      "decision": "alert",
+      "response": "manual_review"
+    },
+    {
+      "rule_id": "PERSIST-108",
+      "name": "Suspicious Shell Startup Indicators",
+      "version": "1.0.0",
+      "category": "shell_startup",
+      "enabled": true,
+      "severity": "medium",
+      "description": "Detect unauthorized shell startup changes with suspicious command patterns",
+      "conditions": {
+        "event": "startup_modified",
+        "authorized": false,
+        "analysis_status": "analyzed",
+        "risk_level": "medium",
+        "indicators_any": [
+          "startup_exec_uses_temporary_location",
+          "startup_eval_dynamic_content",
+          "startup_download_piped_to_shell",
+          "startup_decoded_content_piped_to_shell"
+        ]
+      },
+      "evidence": [
+        "Unauthorized shell startup modification",
+        "Shell startup analyzer completed successfully",
+        "Suspicious startup command pattern detected"
+      ],
+      "decision": "alert",
+      "response": "manual_review"
+    },
+    {
+      "rule_id": "PERSIST-109",
+      "name": "World Writable Systemd Timer",
+      "version": "1.0.0",
+      "category": "systemd_timer",
+      "enabled": true,
+      "severity": "high",
+      "description": "Detect unauthorized systemd timer creation with world-writable permissions",
+      "conditions": {
+        "event": "timer_created",
+        "authorized": false,
+        "analysis_status": "analyzed",
+        "risk_level": "high",
+        "indicators_any": [
+          "timer_file_is_world_writable"
+        ]
+      },
+      "evidence": [
+        "Unauthorized systemd timer creation",
+        "Timer file is writable by everyone",
+        "Systemd timer analyzer completed successfully"
+      ],
+      "decision": "alert",
+      "response": "manual_review"
+    }
+  ]
+}

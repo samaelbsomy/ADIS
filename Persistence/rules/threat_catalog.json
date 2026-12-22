@@ -1,0 +1,148 @@
+{
+    "catalog_version": "1.0.0",
+    "source_framework": "MITRE ATT&CK Enterprise",
+    "rules": [
+        {
+            "rule_id": "PERSIST-101",
+            "category": "systemd",
+            "technique_id": "T1543.002",
+            "technique_name": "Systemd Service",
+            "malicious_patterns": [
+                "Creation of an unexpected systemd service",
+                "Modification of an existing service ExecStart directive",
+                "Service execution from suspicious temporary locations",
+                "Unexpected service symlink or drop-in configuration"
+            ],
+            "benign_lookalikes": [
+                "Service installed by a trusted package manager",
+                "Authorized administrator service deployment",
+                "Legitimate service upgrade or configuration change"
+            ],
+            "detection_context": [
+                "Service file path",
+                "ExecStart executable path",
+                "File owner and permissions",
+                "Process that created or modified the service",
+                "Package ownership and authorization status"
+            ],
+            "source": {
+                "name": "MITRE ATT&CK",
+                "url": "https://attack.mitre.org/techniques/T1543/002/"
+            }
+        },
+        {
+            "rule_id": "PERSIST-102",
+            "category": "cron",
+            "technique_id": "T1053.003",
+            "technique_name": "Cron",
+            "malicious_patterns": [
+                "Unexpected scheduled command creation",
+                "Scheduled execution of an unknown executable",
+                "Hidden script launched through a cron entry",
+                "Repeated execution of an unusual command"
+            ],
+            "benign_lookalikes": [
+                "Authorized backup scheduling",
+                "Routine system maintenance jobs",
+                "Package-managed scheduled tasks"
+            ],
+            "detection_context": [
+                "Cron file path",
+                "Scheduled command",
+                "Execution frequency",
+                "File owner and modifying process",
+                "Authorization status"
+            ],
+            "source": {
+                "name": "MITRE ATT&CK",
+                "url": "https://attack.mitre.org/techniques/T1053/003/"
+            }
+        },
+        {
+            "rule_id": "PERSIST-103",
+            "category": "shell_startup",
+            "technique_id": "T1546.004",
+            "technique_name": "Unix Shell Configuration Modification",
+            "malicious_patterns": [
+                "Unexpected command added to shell startup files",
+                "Startup command launching an unknown executable",
+                "Unexpected sourcing of an external script",
+                "Startup configuration modified by an unusual process"
+            ],
+            "benign_lookalikes": [
+                "Authorized PATH configuration",
+                "Developer aliases and environment variables",
+                "Legitimate shell plugin configuration",
+                "Approved shell initialization scripts"
+            ],
+            "detection_context": [
+                "Modified startup file",
+                "Added or changed command",
+                "Referenced executable or script",
+                "Modifying process and user",
+                "Authorization status"
+            ],
+            "source": {
+                "name": "MITRE ATT&CK",
+                "url": "https://attack.mitre.org/techniques/T1546/004/"
+            }
+        },
+        {
+            "rule_id": "PERSIST-104",
+            "category": "ssh_keys",
+            "technique_id": "T1098.004",
+            "technique_name": "SSH Authorized Keys",
+            "malicious_patterns": [
+                "Unexpected public key addition",
+                "Unauthorized modification of a privileged account authorized_keys file",
+                "SSH key added by an unusual process",
+                "Unknown key fingerprint added to an account"
+            ],
+            "benign_lookalikes": [
+                "Authorized administrator key deployment",
+                "Legitimate user onboarding",
+                "Approved key rotation",
+                "Authorized automation account configuration"
+            ],
+            "detection_context": [
+                "Target account",
+                "Added public key fingerprint",
+                "File owner and permissions",
+                "Modifying process and user",
+                "Key deployment authorization"
+            ],
+            "source": {
+                "name": "MITRE ATT&CK",
+                "url": "https://attack.mitre.org/techniques/T1098/004/"
+            }
+        },
+        {
+            "rule_id": "PERSIST-105",
+            "category": "systemd_timer",
+            "technique_id": "T1053.006",
+            "technique_name": "Systemd Timers",
+            "malicious_patterns": [
+                "Unexpected timer unit creation",
+                "Timer linked to an unknown service",
+                "Timer launching an executable from a suspicious location",
+                "Unexpected modification of timer scheduling configuration"
+            ],
+            "benign_lookalikes": [
+                "Authorized system maintenance timer",
+                "Package-managed timer",
+                "Approved backup or cleanup schedule"
+            ],
+            "detection_context": [
+                "Timer unit path",
+                "Associated service unit",
+                "OnCalendar or OnUnitActiveSec configuration",
+                "Referenced executable",
+                "Modifying process and authorization status"
+            ],
+            "source": {
+                "name": "MITRE ATT&CK",
+                "url": "https://attack.mitre.org/techniques/T1053/006/"
+            }
+        }
+    ]
+}

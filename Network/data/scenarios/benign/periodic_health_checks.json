@@ -1,0 +1,72 @@
+{
+  "scenario_id": "BENIGN-PERIODIC-HEALTH-CHECKS-001",
+  "description": "Legitimate periodic health-check connections that resemble beaconing behavior",
+  "expected_classification": "benign",
+  "events": [
+    {
+      "event_id": "BENIGN-BEACON-001",
+      "timestamp": "2026-12-07T02:00:00Z",
+      "event_type": "connection",
+      "protocol": "TCP",
+      "direction": "outbound",
+      "source_ip": "192.0.2.10",
+      "source_port": 52001,
+      "destination_ip": "198.51.100.30",
+      "destination_port": 8443,
+      "process_name": "health-check",
+      "connection_status": "established"
+    },
+    {
+      "event_id": "BENIGN-BEACON-002",
+      "timestamp": "2026-12-07T02:01:00Z",
+      "event_type": "connection",
+      "protocol": "TCP",
+      "direction": "outbound",
+      "source_ip": "192.0.2.10",
+      "source_port": 52002,
+      "destination_ip": "198.51.100.30",
+      "destination_port": 8443,
+      "process_name": "health-check",
+      "connection_status": "established"
+    },
+    {
+      "event_id": "BENIGN-BEACON-003",
+      "timestamp": "2026-12-07T02:02:00Z",
+      "event_type": "connection",
+      "protocol": "TCP",
+      "direction": "outbound",
+      "source_ip": "192.0.2.10",
+      "source_port": 52003,
+      "destination_ip": "198.51.100.30",
+      "destination_port": 8443,
+      "process_name": "health-check",
+      "connection_status": "established"
+    },
+    {
+      "event_id": "BENIGN-BEACON-004",
+      "timestamp": "2026-12-07T02:03:00Z",
+      "event_type": "connection",
+      "protocol": "TCP",
+      "direction": "outbound",
+      "source_ip": "192.0.2.10",
+      "source_port": 52004,
+      "destination_ip": "198.51.100.30",
+      "destination_port": 8443,
+      "process_name": "health-check",
+      "connection_status": "established"
+    },
+    {
+      "event_id": "BENIGN-BEACON-005",
+      "timestamp": "2026-12-07T02:04:00Z",
+      "event_type": "connection",
+      "source_ip": "192.0.2.10",
+      "source_port": 52005,
+      "destination_ip": "198.51.100.30",
+      "destination_port": 8443,
+      "protocol": "TCP",
+      "direction": "outbound",
+      "connection_status": "established",
+      "process_name": "health-check"
+    }
+  ]
+}

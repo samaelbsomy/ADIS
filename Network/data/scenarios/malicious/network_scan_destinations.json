@@ -1,0 +1,72 @@
+{
+  "scenario_id": "MAL-NETWORK-SCAN-DESTINATIONS-001",
+  "description": "Synthetic network scanning activity targeting multiple destination IPs",
+  "expected_classification": "malicious",
+  "events": [
+    {
+      "event_id": "MAL-SCAN-DEST-001",
+      "timestamp": "2026-12-07T03:20:00Z",
+      "event_type": "connection_attempt",
+      "source_ip": "192.0.2.25",
+      "source_port": 56000,
+      "destination_ip": "198.51.100.90",
+      "destination_port": 443,
+      "protocol": "TCP",
+      "direction": "outbound",
+      "connection_status": "attempted",
+      "process_name": "unknown-client"
+    },
+    {
+      "event_id": "MAL-SCAN-DEST-002",
+      "timestamp": "2026-12-07T03:20:10Z",
+      "event_type": "connection_attempt",
+      "source_ip": "192.0.2.25",
+      "source_port": 56001,
+      "destination_ip": "198.51.100.91",
+      "destination_port": 443,
+      "protocol": "TCP",
+      "direction": "outbound",
+      "connection_status": "attempted",
+      "process_name": "unknown-client"
+    },
+    {
+      "event_id": "MAL-SCAN-DEST-003",
+      "timestamp": "2026-12-07T03:20:20Z",
+      "event_type": "connection_attempt",
+      "source_ip": "192.0.2.25",
+      "source_port": 56002,
+      "destination_ip": "198.51.100.92",
+      "destination_port": 443,
+      "protocol": "TCP",
+      "direction": "outbound",
+      "connection_status": "attempted",
+      "process_name": "unknown-client"
+    },
+    {
+      "event_id": "MAL-SCAN-DEST-004",
+      "timestamp": "2026-12-07T03:20:30Z",
+      "event_type": "connection_attempt",
+      "source_ip": "192.0.2.25",
+      "source_port": 56003,
+      "destination_ip": "198.51.100.93",
+      "destination_port": 443,
+      "protocol": "TCP",
+      "direction": "outbound",
+      "connection_status": "attempted",
+      "process_name": "unknown-client"
+    },
+    {
+      "event_id": "MAL-SCAN-DEST-005",
+      "timestamp": "2026-12-07T03:20:40Z",
+      "event_type": "connection_attempt",
+      "source_ip": "192.0.2.25",
+      "source_port": 56004,
+      "destination_ip": "198.51.100.94",
+      "destination_port": 443,
+      "protocol": "TCP",
+      "direction": "outbound",
+      "connection_status": "attempted",
+      "process_name": "unknown-client"
+    }
+  ]
+}
