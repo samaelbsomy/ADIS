@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ADIS Normalized Finding",
+  "type": "object",
+  "required": [
+    "finding_id",
+    "source_module",
+    "rule_id",
+    "severity",
+    "confidence",
+    "event_references",
+    "evidence"
+  ],
+  "properties": {
+    "finding_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_module": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rule_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "critical", "unknown"]
+    },
+    "confidence": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "timestamp": {
+      "type": ["number", "null"]
+    },
+    "process": {
+      "type": ["object", "null"],
+      "properties": {
+        "pid": {"type": ["integer", "null"]},
+        "ppid": {"type": ["integer", "null"]},
+        "executable": {"type": ["string", "null"]}
+      }
+    },
+    "identity": {
+      "type": ["object", "null"],
+      "properties": {
+        "uid": {"type": ["integer", "string", "null"]},
+        "username": {"type": ["string", "null"]}
+      }
+    },
+    "network": {
+      "type": ["object", "null"],
+      "properties": {
+        "source_ip": {"type": ["string", "null"]},
+        "destination_ip": {"type": ["string", "null"]}
+      }
+    },
+    "event_references": {
+      "type": "array",
+      "items": {"type": "string"},
+      "uniqueItems": true
+    },
+    "evidence": {
+      "type": "object"
+    },
+    "reason": {
+      "type": ["string", "null"]
+    }
+  },
+  "additionalProperties": true
+}
