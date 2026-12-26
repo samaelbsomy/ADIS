@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ADIS Correlated Incident",
+  "type": "object",
+  "required": [
+    "incident_id",
+    "rule_id",
+    "title",
+    "severity",
+    "confidence",
+    "timestamp_start",
+    "timestamp_end",
+    "correlation",
+    "finding_ids",
+    "findings",
+    "evidence"
+  ],
+  "properties": {
+    "incident_id": {"type": "string", "minLength": 1},
+    "rule_id": {"type": "string", "minLength": 1},
+    "title": {"type": "string"},
+    "severity": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "critical", "unknown"]
+    },
+    "confidence": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "timestamp_start": {"type": ["number", "null"]},
+    "timestamp_end": {"type": ["number", "null"]},
+    "correlation": {
+      "type": "object",
+      "required": ["field", "value"],
+      "properties": {
+        "field": {"type": "string"},
+        "value": {"type": "string"}
+      }
+    },
+    "finding_ids": {
+      "type": "array",
+      "items": {"type": "string"},
+      "uniqueItems": true
+    },
+    "findings": {
+      "type": "array",
+      "items": {"type": "object"}
+    },
+    "evidence": {
+      "type": "array",
+      "items": {"type": "object"}
+    }
+  },
+  "additionalProperties": true
+}
