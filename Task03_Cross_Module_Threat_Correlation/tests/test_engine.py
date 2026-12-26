@@ -1,4 +1,4 @@
-from cross_module_correlation.engine import correlate_findings
+from Task03_Cross_Module_Threat_Correlation.engine import correlate_findings
 
 
 def make_finding(

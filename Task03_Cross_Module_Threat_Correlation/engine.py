@@ -1,10 +1,10 @@
 from itertools import combinations
 
-from cross_module_correlation.correlation_rules import (
+from Task03_Cross_Module_Threat_Correlation.correlation_rules import (
     get_nested_value,
     load_correlation_rules
 )
-from cross_module_correlation.incident_builder import build_incident
+from Task03_Cross_Module_Threat_Correlation.incident_builder import build_incident
 
 
 def _deduplicate_findings(findings):
