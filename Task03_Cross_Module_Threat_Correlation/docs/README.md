@@ -65,4 +65,4 @@ The component currently runs independently and has not been integrated into the 
 
 ## 6. Running Tests
 
-Activate the project virtual environment and run `python3 -m pytest -q cross_module_correlation/tests` from the repository root.
+Activate the project virtual environment and run `python3 -m pytest -q Task03_Cross_Module_Threat_Correlation/tests` from the repository root.
