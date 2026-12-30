@@ -1,5 +1,7 @@
 """Conservative, explicitly-authorized recovery procedures."""
+import hashlib
 import os
+import re
 import stat
 from dataclasses import dataclass, field
 from .common import snapshot
@@ -131,6 +133,25 @@ class RecoveryManager:
                     enforcement, "rejected",
                     "File identity mismatch; target may have been replaced."
                 )
+
+            expected_sha256 = d.get("sha256")
+            if expected_sha256 is not None:
+                if not isinstance(expected_sha256, str) or not re.fullmatch(
+                    r"[a-fA-F0-9]{64}", expected_sha256
+                ):
+                    return RecoveryResult.create(
+                        enforcement, "rejected",
+                        "Recorded file content identity is invalid."
+                    )
+                digest = hashlib.sha256()
+                with os.fdopen(os.dup(fd), "rb") as content:
+                    for chunk in iter(lambda: content.read(1024 * 1024), b""):
+                        digest.update(chunk)
+                if digest.hexdigest() != expected_sha256.lower():
+                    return RecoveryResult.create(
+                        enforcement, "rejected",
+                        "File content identity mismatch; target may have been replaced."
+                    )
 
             current = stat.S_IMODE(st.st_mode)
 

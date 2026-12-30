@@ -49,6 +49,7 @@ def test_block_execution_removes_exec_bit(engine, tmp_path):
     assert r.outcome == "executed"
     assert not stat.S_IMODE(f.stat().st_mode) & 0o111
     assert r.details["original_mode"] == "0o755"        # kept for Task 04 recovery
+    assert len(r.details["sha256"]) == 64
 
 def test_protect_file_sets_immutable(engine, fake, tmp_path):
     f = tmp_path / "cfg"; f.write_text("x")

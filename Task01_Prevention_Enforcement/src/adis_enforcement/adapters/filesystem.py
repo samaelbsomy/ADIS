@@ -1,6 +1,7 @@
 """Filesystem adapter: block execution of a binary / protect a resource from modification."""
 from __future__ import annotations
 
+import hashlib
 import os
 import stat
 from typing import Any, Dict
@@ -16,6 +17,14 @@ _HARD_FILES = ("/bin/sh", "/bin/bash", "/bin/dash", "/usr/bin/sh", "/usr/bin/bas
 HARD_PROTECTED_FILES = frozenset(os.path.realpath(p) for p in _HARD_FILES) | frozenset(_HARD_FILES)
 # Core system binary directories are never modified automatically.
 HARD_PROTECTED_DIRS = ("/bin", "/sbin", "/usr/bin", "/usr/sbin", "/lib", "/lib64", "/usr/lib", "/usr/lib64")
+
+
+def _sha256_file(path: str) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def _validate_path(raw: Any, policy) -> str:
@@ -54,7 +63,7 @@ class FilesystemAdapter(Adapter):
         current = os.stat(path)
         mode = stat.S_IMODE(current.st_mode)
         details = {"path": path, "device": current.st_dev, "inode": current.st_ino,
-                   "original_mode": oct(mode)}
+                   "original_mode": oct(mode), "sha256": _sha256_file(path)}
         if not mode & 0o111:
             return AdapterResult(Outcome.ALREADY_APPLIED.value, f"{path} already not executable", details)
         try:

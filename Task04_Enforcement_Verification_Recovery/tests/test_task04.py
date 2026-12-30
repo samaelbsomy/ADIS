@@ -1,4 +1,4 @@
-import json, stat
+import hashlib, json, stat
 from types import SimpleNamespace
 from adis_task04 import EnforcementVerifier, RecoveryManager, Task04Logger
 from adis_task04.models import VerificationResult
@@ -272,7 +272,8 @@ def test_recovery_rejects_replaced_file(tmp_path):
         "original_mode": "0o700",
         "new_mode": "0o600",
         "device": original_stat.st_dev,
-        "inode": original_stat.st_ino
+        "inode": original_stat.st_ino,
+        "sha256": hashlib.sha256(b"original").hexdigest(),
     })
 
     p.unlink()
