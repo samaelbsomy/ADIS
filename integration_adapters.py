@@ -13,6 +13,16 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 
+UNIFIED_EVENT_SOURCES = (
+    "process",
+    "privilege",
+    "lifecycle",
+    "authentication",
+    "network",
+    "persistence",
+    "file_activity",
+)
+
 
 def load_task2_knowledge(db_path):
     """Read active Task 02 records without initializing or changing its DB."""
@@ -244,6 +254,42 @@ def _write_findings(path, findings):
     with path.open("w", encoding="utf-8") as output:
         for finding in findings:
             output.write(json.dumps(finding, ensure_ascii=False) + "\n")
+
+
+def ingest_unified_events(input_path, output_dir):
+    """Split one canonical event stream into the existing detector inputs."""
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    paths = {
+        source: output_dir / f"{source}_events.jsonl"
+        for source in UNIFIED_EVENT_SOURCES
+    }
+    streams = {source: path.open("w", encoding="utf-8") for source, path in paths.items()}
+    try:
+        with Path(input_path).open("r", encoding="utf-8") as source_file:
+            for line_number, line in enumerate(source_file, start=1):
+                if not line.strip():
+                    continue
+                try:
+                    envelope = json.loads(line)
+                except json.JSONDecodeError as error:
+                    raise ValueError(f"Unified event line {line_number} is invalid JSON: {error}.") from error
+                if not isinstance(envelope, dict):
+                    raise ValueError(f"Unified event line {line_number} must be a JSON object.")
+                source = envelope.get("source")
+                event = envelope.get("event")
+                if not isinstance(source, str) or source not in paths:
+                    raise ValueError(
+                        f"Unified event line {line_number} has unsupported source {source!r}; "
+                        f"expected one of: {', '.join(UNIFIED_EVENT_SOURCES)}."
+                    )
+                if not isinstance(event, dict):
+                    raise ValueError(f"Unified event line {line_number} needs an object in 'event'.")
+                streams[source].write(json.dumps(event, ensure_ascii=False) + "\n")
+    finally:
+        for stream in streams.values():
+            stream.close()
+    return paths
 
 
 def run_network_detector(input_path, output_path, load_jsonl, intel_iocs=None):

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://security-immune-system.local/schemas/adis_unified_event.schema.json",
+  "title": "ADIS Unified Layer Event Envelope",
+  "description": "One event on the shared input stream. The inner event follows its source detector's event contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["source", "event"],
+  "properties": {
+    "source": {
+      "type": "string",
+      "enum": ["process", "privilege", "lifecycle", "authentication", "network", "persistence", "file_activity"]
+    },
+    "event": {
+      "type": "object",
+      "description": "A source-specific event. See that detector's schema and documentation.",
+      "additionalProperties": true
+    }
+  }
+}

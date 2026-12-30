@@ -10,6 +10,7 @@ from integration_adapters import (
     run_persistence_detector,
     run_task1_enforcement,
     run_task4_verification,
+    ingest_unified_events,
 )
 from Task03_Cross_Module_Threat_Correlation.engine import (
     correlate_findings,
@@ -420,28 +421,24 @@ def main():
         description="ADIS Central Offline Integration Runner"
     )
 
-    parser.add_argument(
-        "--process",
-        type=Path,
-        default=DEFAULT_INPUTS["process"],
-    )
+    parser.add_argument("--events", type=Path,
+                        help="One JSONL stream of {source, event} envelopes for the whole ADIS layer.")
+
+    parser.add_argument("--process", type=Path)
 
     parser.add_argument(
         "--privilege",
         type=Path,
-        default=DEFAULT_INPUTS["privilege"],
     )
 
     parser.add_argument(
         "--lifecycle",
         type=Path,
-        default=DEFAULT_INPUTS["lifecycle"],
     )
 
     parser.add_argument(
         "--authentication",
         type=Path,
-        default=DEFAULT_INPUTS["authentication"],
     )
 
     parser.add_argument("--network", type=Path)
@@ -461,7 +458,7 @@ def main():
     if args.authorize_recovery and not args.recover_enforcement_id:
         parser.error("--authorize-recovery requires --recover-enforcement-id")
 
-    inputs = {
+    direct_inputs = {
         "process": args.process,
         "privilege": args.privilege,
         "lifecycle": args.lifecycle,
@@ -470,6 +467,21 @@ def main():
         "persistence": args.persistence,
         "file_activity": args.file_activity,
     }
+    if args.events and any(path is not None for path in direct_inputs.values()):
+        parser.error("--events cannot be combined with per-module input options")
+    if args.events:
+        try:
+            inputs = ingest_unified_events(
+                args.events,
+                PROCESSED_DIR / "unified_ingest",
+            )
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+    else:
+        inputs = {
+            name: path if path is not None else DEFAULT_INPUTS.get(name)
+            for name, path in direct_inputs.items()
+        }
 
     result = run_adis(
         inputs,

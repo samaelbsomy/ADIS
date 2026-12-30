@@ -36,11 +36,32 @@ root:
 python -m pip install -r requirements.txt
 ```
 
-## Run the integrated pipeline
+## One input for the whole ADIS layer
 
-Pass one JSONL file for each detector. `--lifecycle` is used by process
-lineage. The three Layer 1 modules added in this integration are optional, so
-the existing runner can still process the original three modules alone.
+For team integration, send a single JSONL stream. Each line has a `source`
+and an `event` object in that detector's existing format:
+
+```json
+{"source":"network","event":{"event_id":"NET-1","timestamp":"2026-12-30T08:02:00Z","event_type":"connection","source_ip":"192.0.2.10","destination_ip":"203.0.113.20","protocol":"TCP","direction":"outbound"}}
+```
+
+Allowed sources are `process`, `privilege`, `lifecycle`, `authentication`,
+`network`, `persistence`, and `file_activity`. Run the entire layer with:
+
+```bash
+python adis.py --events path/to/team_events.jsonl
+```
+
+The envelope contract, sample, and team handoff instructions are in
+[`docs/UNIFIED_LAYER.md`](docs/UNIFIED_LAYER.md). The schema is
+[`schemas/adis_unified_event.schema.json`](schemas/adis_unified_event.schema.json).
+The six detectors, Task 02 intelligence, Task 03 correlation, Task 01
+prevention, and Task 04 verification run through the same pipeline.
+
+## Run with separate detector inputs
+
+Existing workflows can still pass separate files. `--lifecycle` is used by
+process lineage. Direct per-module inputs cannot be mixed with `--events`.
 
 ```bash
 python adis.py \
