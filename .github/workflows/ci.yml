@@ -23,5 +23,17 @@ jobs:
           cache: pip
       - name: Install dependencies
         run: python -m pip install -r requirements-dev.txt
-      - name: Run repository tests
-        run: python -m pytest -q
+      - name: Run central layer and six detector tests
+        run: python -m pytest -q --tb=short tests
+      - name: Run Task 02 threat intelligence tests
+        env:
+          PYTHONPATH: Task02_Threat_Intelligence
+        run: python -m pytest -q --tb=short Task02_Threat_Intelligence/tests
+      - name: Run Task 03 correlation tests
+        run: python -m pytest -q --tb=short Task03_Cross_Module_Threat_Correlation/tests
+      - name: Run Task 01 prevention tests
+        working-directory: Task01_Prevention_Enforcement
+        run: python -m pytest -q --tb=short
+      - name: Run Task 04 verification tests
+        working-directory: Task04_Enforcement_Verification_Recovery
+        run: python -m pytest -q --tb=short
