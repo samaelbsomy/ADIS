@@ -37,7 +37,7 @@ class FakeSystem:
             return 1, "", "Operation not permitted"
         if argv[:3] == ["nft", "list", "chain"]:
             chain = argv[5]   # nft list chain inet adis <chain>
-            return 0, "\n".join(r[1] for r in self.rules if r[0] == chain), ""
+            return 0, "\n".join(f"{r[1]} drop" for r in self.rules if r[0] == chain), ""
         if argv[:3] == ["nft", "add", "rule"]:
             chain = argv[5]; self.rules.add((chain, " ".join(argv[6:-1]))); return 0, "", ""
         if argv[0] == "lsattr":
