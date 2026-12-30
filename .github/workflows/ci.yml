@@ -67,4 +67,4 @@ jobs:
       - name: Fail if any test suite failed
         if: always()
         run: |
-          test "${{ steps.task01.outcome }}" = success -a "${{ steps.task04.outcome }}" = success
+          test "${{ steps.task01.conclusion }}" = success -a "${{ steps.task04.conclusion }}" = success
