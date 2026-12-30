@@ -304,10 +304,104 @@ def test_unsupported_rule_module(rule_data):
 
     with pytest.raises(
         ValueError,
-        match="module"
+        match="network threat category"
     ):
 
         validate_rule(rule_data)
+
+
+@pytest.mark.parametrize(
+    "module,category,detection_type,conditions",
+    [
+        (
+            "network",
+            "suspicious_beaconing",
+            "network_behavior",
+            {
+                "behavior": "suspicious_beaconing",
+                "window_seconds": 300,
+                "min_connections": 5,
+                "max_interval_deviation_percent": 10,
+            },
+        ),
+        (
+            "network",
+            "network_scanning",
+            "network_behavior",
+            {
+                "behavior": "network_scanning",
+                "window_seconds": 60,
+                "min_unique_ports": 10,
+                "min_unique_destinations": 5,
+            },
+        ),
+        (
+            "persistence",
+            "persistence_change",
+            "persistence_event",
+            {
+                "category": "cron",
+                "event": "cron_modified",
+                "authorized": False,
+            },
+        ),
+    ],
+)
+def test_valid_network_and_persistence_rules(
+    module, category, detection_type, conditions
+):
+    data = {
+        "rule": {
+            "rule_id": f"{module.upper()}-MANAGED-001",
+            "rule_name": "Managed detection rule",
+            "threat_category": category,
+            "description": "Validated rule for integrated ADIS detection.",
+            "severity": "high",
+            "enabled": True,
+            "detection": {
+                "type": detection_type,
+                "conditions": conditions,
+            },
+            "response": {"action": "investigate"},
+        },
+        "module": module,
+        "source": "Team reviewed rule",
+        "confidence": 0.9,
+    }
+
+    managed = validate_rule(data)
+
+    assert managed.module.value == module
+    assert managed.validity_status == "pending"
+    assert managed.rule.enabled is False
+
+
+def test_persistence_rule_rejects_unknown_event_pair():
+    data = {
+        "rule": {
+            "rule_id": "PERSIST-MANAGED-INVALID",
+            "rule_name": "Invalid persistence rule",
+            "threat_category": "persistence_change",
+            "description": "Invalid event pair.",
+            "severity": "high",
+            "enabled": True,
+            "detection": {
+                "type": "persistence_event",
+                "conditions": {
+                    "category": "cron",
+                    "event": "service_created",
+                    "authorized": False,
+                },
+            },
+            "response": {"action": "investigate"},
+        },
+        "module": "persistence",
+        "source": "Team reviewed rule",
+        "confidence": 0.9,
+    }
+
+    with pytest.raises(ValueError, match="category/event pair"):
+        validate_rule(data)
 
 
 def test_unsupported_detection_type(rule_data):

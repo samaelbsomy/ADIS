@@ -59,8 +59,40 @@ Use `--threat-intel-db path/to/threat_intelligence.db` to select the Task 02
 knowledge base. The pipeline stays in dry-run mode by default. On a Linux
 host, `--enforce` allows the Task 01 policy to apply real actions.
 
+For a continuously appended producer stream, run:
+
+```bash
+python adis.py --watch-events /var/lib/adis/events/unified_events.jsonl
+```
+
+The watcher waits for the file, skips a partially written last line, and
+reprocesses the complete stream when it changes. Keep this file append-only
+and rotate it only when the producer is stopped. `deploy/adis-layer.service`
+provides a dry-run-by-default systemd unit. It expects ADIS installed at
+`/opt/adis` and the event file under `/var/lib/adis/events/`.
+
+On Debian/Ubuntu, one possible setup is:
+
+```bash
+sudo useradd --system --home /var/lib/adis --shell /usr/sbin/nologin adis
+sudo install -d -o adis -g adis /var/lib/adis/events
+sudo install -d -o adis -g adis /opt/adis/data/processed /opt/adis/data/reports
+sudo install -m 0644 deploy/adis-layer.service /etc/systemd/system/adis-layer.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now adis-layer.service
+sudo journalctl -u adis-layer.service -f
+```
+
+The producer must grant the `adis` service account read access to its stream.
+The unit does not request root or Linux capabilities, so it remains in
+dry-run mode. Do not add `--enforce` to this service until a Linux operator
+reviews the policy and grants only the capabilities required by the chosen
+actions.
+
 Direct per-module CLI inputs remain available for existing workflows, but
 cannot be mixed with `--events` in the same run.
+Recovery is intentionally a one-shot operation and is not available in watch
+mode.
 
 ## Shared outputs
 

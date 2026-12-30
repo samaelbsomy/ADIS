@@ -1,5 +1,6 @@
 import argparse
 import json
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from integration_adapters import (
@@ -195,6 +196,7 @@ def run_adis(inputs, threat_intel_db=None, enforcement_results=None,
                 outputs["network_findings"],
                 load_jsonl,
                 threat_intel["iocs"],
+                threat_intel["network_rules"],
             ),
             "Network",
         ),
@@ -206,6 +208,7 @@ def run_adis(inputs, threat_intel_db=None, enforcement_results=None,
                 inputs["persistence"],
                 outputs["persistence_findings"],
                 load_jsonl,
+                threat_intel["persistence_rules"],
             ),
             "Persistence",
         ),
@@ -416,6 +419,46 @@ def run_adis(inputs, threat_intel_db=None, enforcement_results=None,
     return summary
 
 
+def watch_unified_event_file(event_path, threat_intel_db=None,
+                             enforcement_results=None, enforce=False,
+                             interval=1.0):
+    """Re-run the integrated layer whenever an append-only event stream changes."""
+    event_path = Path(event_path)
+    ingest_dir = PROCESSED_DIR / "unified_ingest"
+    last_signature = None
+    while True:
+        try:
+            file_stat = event_path.stat()
+            signature = (file_stat.st_mtime_ns, file_stat.st_size)
+        except FileNotFoundError:
+            time.sleep(interval)
+            continue
+
+        if signature != last_signature:
+            try:
+                inputs = ingest_unified_events(
+                    event_path,
+                    ingest_dir,
+                    ignore_incomplete_final_line=True,
+                )
+                summary = run_adis(
+                    inputs,
+                    threat_intel_db=threat_intel_db,
+                    enforcement_results=enforcement_results,
+                    enforce=enforce,
+                )
+                print(json.dumps(summary, ensure_ascii=False), flush=True)
+            except (OSError, ValueError) as error:
+                print(json.dumps({
+                    "system": "ADIS",
+                    "status": "input_error",
+                    "input_file": str(event_path),
+                    "error": str(error),
+                }, ensure_ascii=False), flush=True)
+            last_signature = signature
+        time.sleep(interval)
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="ADIS Central Offline Integration Runner"
@@ -423,6 +466,10 @@ def main():
 
     parser.add_argument("--events", type=Path,
                         help="One JSONL stream of {source, event} envelopes for the whole ADIS layer.")
+    parser.add_argument("--watch-events", type=Path,
+                        help="Keep running and reprocess an append-only unified JSONL stream on changes.")
+    parser.add_argument("--watch-interval", type=float, default=1.0,
+                        help="Polling interval for --watch-events in seconds (default: 1).")
 
     parser.add_argument("--process", type=Path)
 
@@ -467,8 +514,23 @@ def main():
         "persistence": args.persistence,
         "file_activity": args.file_activity,
     }
-    if args.events and any(path is not None for path in direct_inputs.values()):
+    if args.watch_interval <= 0 or args.watch_interval > 60:
+        parser.error("--watch-interval must be greater than 0 and at most 60 seconds")
+    if args.events and args.watch_events:
+        parser.error("--events and --watch-events cannot be combined")
+    if args.watch_events and args.recover_enforcement_id:
+        parser.error("Recovery is a one-shot operation and cannot be used with --watch-events")
+    if (args.events or args.watch_events) and any(path is not None for path in direct_inputs.values()):
         parser.error("--events cannot be combined with per-module input options")
+    if args.watch_events:
+        watch_unified_event_file(
+            args.watch_events,
+            threat_intel_db=args.threat_intel_db,
+            enforcement_results=args.enforcement_results,
+            enforce=args.enforce,
+            interval=args.watch_interval,
+        )
+        return
     if args.events:
         try:
             inputs = ingest_unified_events(

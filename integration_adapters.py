@@ -256,7 +256,7 @@ def _write_findings(path, findings):
             output.write(json.dumps(finding, ensure_ascii=False) + "\n")
 
 
-def ingest_unified_events(input_path, output_dir):
+def ingest_unified_events(input_path, output_dir, ignore_incomplete_final_line=False):
     """Split one canonical event stream into the existing detector inputs."""
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -267,7 +267,14 @@ def ingest_unified_events(input_path, output_dir):
     streams = {source: path.open("w", encoding="utf-8") for source, path in paths.items()}
     try:
         with Path(input_path).open("r", encoding="utf-8") as source_file:
-            for line_number, line in enumerate(source_file, start=1):
+            lines = source_file.readlines()
+            if (
+                ignore_incomplete_final_line
+                and lines
+                and not lines[-1].endswith(("\n", "\r"))
+            ):
+                lines.pop()
+            for line_number, line in enumerate(lines, start=1):
                 if not line.strip():
                     continue
                 try:
@@ -292,7 +299,8 @@ def ingest_unified_events(input_path, output_dir):
     return paths
 
 
-def run_network_detector(input_path, output_path, load_jsonl, intel_iocs=None):
+def run_network_detector(input_path, output_path, load_jsonl, intel_iocs=None,
+                         managed_rules=None):
     events = load_jsonl(input_path)
     with isolated_core_import(
         BASE_DIR / "Network",
@@ -300,6 +308,33 @@ def run_network_detector(input_path, output_path, load_jsonl, intel_iocs=None):
     ) as network_module:
         default_loader = network_module.NetworkRuleLoader()
         rules, ioc_index = default_loader.load_all_with_iocs()
+        behavior_rule_ids = {}
+        for managed in managed_rules or []:
+            detection = managed.get("detection", {})
+            conditions = detection.get("conditions", {})
+            category = conditions.get("behavior")
+            if detection.get("type") != "network_behavior" or category not in {
+                "suspicious_beaconing", "network_scanning"
+            }:
+                continue
+            if category in behavior_rule_ids:
+                raise ValueError(
+                    f"Multiple active Task 02 rules target network behavior {category!r}."
+                )
+            behavior_rule_ids[category] = managed.get("rule_id", "TI-NETWORK-UNKNOWN")
+            rules = [rule for rule in rules if rule.get("threat_category") != category]
+            rules.append({
+                "rule_id": behavior_rule_ids[category],
+                "name": managed.get("rule_name") or category,
+                "threat_category": category,
+                "severity": managed.get("severity", "medium"),
+                "enabled": True,
+                "status": "active",
+                "conditions": {"behavior": conditions},
+                "evidence": [managed.get("description", "Task 02 managed network behavior rule matched.")],
+                "_confidence": managed.get("_confidence"),
+                "_source": managed.get("_source"),
+            })
         active_indicator_ids = {
             rule.get("conditions", {}).get("indicator_ref", {}).get("indicator_id")
             for rule in rules
@@ -367,6 +402,10 @@ def run_network_detector(input_path, output_path, load_jsonl, intel_iocs=None):
     }
     findings = []
     for raw in result["findings"]:
+        managed = next(
+            (rule for rule in managed_rules or [] if rule.get("rule_id") == raw.get("rule_id")),
+            {},
+        )
         event_ids = []
         if raw.get("event_id") is not None:
             event_ids = [str(raw["event_id"])]
@@ -409,7 +448,7 @@ def run_network_detector(input_path, output_path, load_jsonl, intel_iocs=None):
             "finding_id": _finding_id("network", raw, event_ids),
             "rule_id": raw.get("rule_id", "NET-UNKNOWN"),
             "severity": raw.get("severity", "unknown"),
-            "confidence": raw.get("confidence"),
+            "confidence": raw.get("confidence", managed.get("_confidence")),
             "reason": raw.get("rule_name") or raw.get("threat_category") or "Network threat detected",
             "timestamp": timestamp,
             "event_references": event_ids,
@@ -452,7 +491,8 @@ def _persistence_event(event):
     return normalized
 
 
-def run_persistence_detector(input_path, output_path, load_jsonl):
+def run_persistence_detector(input_path, output_path, load_jsonl,
+                             managed_rules=None):
     events = load_jsonl(input_path)
     with isolated_core_import(
         BASE_DIR / "Persistence",
@@ -460,18 +500,40 @@ def run_persistence_detector(input_path, output_path, load_jsonl):
     ) as persistence_module:
         with contextlib.redirect_stdout(io.StringIO()):
             matcher = persistence_module.DetectionMatcher()
+            for managed in managed_rules or []:
+                detection = managed.get("detection", {})
+                if detection.get("type") != "persistence_event":
+                    continue
+                matcher.rules.append({
+                    "rule_id": managed.get("rule_id", "TI-PERSISTENCE-UNKNOWN"),
+                    "name": managed.get("rule_name") or "Task 02 managed persistence rule",
+                    "severity": managed.get("severity", "medium"),
+                    "category": detection.get("conditions", {}).get("category"),
+                    "conditions": detection.get("conditions", {}),
+                    "decision": "alert",
+                    "response": "manual_review",
+                    "evidence": [managed.get("description", "Task 02 managed persistence rule matched.")],
+                    "_confidence": managed.get("_confidence"),
+                    "_source": managed.get("_source"),
+                })
             findings = []
             for index, event in enumerate(events, start=1):
                 matches = event.get("matches")
-                if not isinstance(matches, list):
-                    matches = matcher.match_event(_persistence_event(event))
+                matches = list(matches) if isinstance(matches, list) else []
+                known_rule_ids = {
+                    item.get("rule_id") for item in matches if isinstance(item, dict)
+                }
+                matches.extend(
+                    item for item in matcher.match_event(_persistence_event(event))
+                    if item.get("rule_id") not in known_rule_ids
+                )
                 event_id = event.get("event_id") or f"persistence-event-{index}"
                 for raw in matches:
                     findings.append({
                         "finding_id": _finding_id("persistence", raw, [event_id]),
                         "rule_id": raw.get("rule_id", "PERSIST-UNKNOWN"),
                         "severity": raw.get("severity", "unknown"),
-                        "confidence": raw.get("confidence"),
+                        "confidence": raw.get("_confidence", raw.get("confidence")),
                         "reason": raw.get("name") or raw.get("rule_name") or "Persistence threat detected",
                         "timestamp": event.get("timestamp"),
                         "event_reference": str(event_id),
@@ -484,6 +546,7 @@ def run_persistence_detector(input_path, output_path, load_jsonl):
                             "username": event.get("username", event.get("user_name")),
                             "analysis": _persistence_event(event).get("analysis"),
                             "rule_evidence": raw.get("evidence"),
+                            "threat_intelligence_source": raw.get("_source"),
                         },
                         "details": raw,
                     })

@@ -159,9 +159,10 @@ Only approved, enabled, and unexpired records are exported.
 
 ## Current Limitations
 
-- Ubuntu deployment testing is pending.
-- Process command-pattern rules are currently supported.
-- Network and Persistence rule formats require team confirmation.
+- CI runs the repository tests on Ubuntu; deployment on the target monitoring
+  host and real feed quality still require environment-specific validation.
+- Process command-pattern, network behavior, and unauthorized persistence
+  event rules are supported by the integrated runner.
 - Authentication and authorization must be integrated with the main ADIS system.
 - Local backups and exported files require appropriate access controls.
 
@@ -172,18 +173,19 @@ Each team member should work on a separate Git branch and submit a pull request 
 ## ADIS Runner Integration
 
 The central runner reads this database through the read-only integration API.
-It uses active, approved, valid, unexpired network IP/domain IOCs and process
-command-pattern rules. Process names, paths, and file hashes are matched
-against the corresponding event fields by the runner.
+It uses active, approved, valid, unexpired network IP/domain IOCs, process
+command-pattern rules, network beaconing/scanning rules, and persistence event
+rules. Process names, paths, and file hashes are matched against the
+corresponding event fields by the runner.
 
-Network and persistence rule formats are not enabled in this database yet:
-the current Task 02 validator accepts process command-pattern rules only.
-Those module-specific rules need an agreed schema before the runner can safely
-apply them. If no database exists, detection continues with the modules' local
-rules and the summary reports Task 02 as `no_data`.
+Network behavior rules must use the bounded `network_behavior` contract for
+beaconing or scanning. Persistence rules must match one supported event and
+explicitly require `authorized: false`. Unsupported combinations are rejected
+by the validator. If no database exists, detection continues with local rules
+and the summary reports Task 02 as `no_data`.
 
 ## Project Status
 
 Task 02 management and its read-only integration interface are implemented.
-The supported active intelligence feeds are connected to the integrated ADIS
-runner; Network and Persistence managed-rule formats still need team agreement.
+The supported active intelligence feeds and validated module-specific rules
+are connected to the integrated ADIS runner.

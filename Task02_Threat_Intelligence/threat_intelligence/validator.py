@@ -283,6 +283,84 @@ def validate_command_pattern(
     )
 
 
+NETWORK_BEHAVIOR_FIELDS = {
+    "suspicious_beaconing": {
+        "window_seconds",
+        "min_connections",
+        "max_interval_deviation_percent",
+    },
+    "network_scanning": {
+        "window_seconds",
+        "min_unique_ports",
+        "min_unique_destinations",
+    },
+}
+
+PERSISTENCE_EVENTS = {
+    ("systemd", "service_created"),
+    ("systemd_timer", "timer_created"),
+    ("cron", "cron_modified"),
+    ("shell_startup", "startup_modified"),
+    ("ssh_keys", "ssh_key_added"),
+}
+
+
+def _validate_network_rule(rule: ADISRule) -> None:
+    if rule.threat_category not in NETWORK_BEHAVIOR_FIELDS:
+        raise ValueError("Unsupported network threat category")
+    if rule.detection.type != "network_behavior":
+        raise ValueError("Unsupported network detection type")
+    conditions = rule.detection.conditions
+    behavior = conditions.get("behavior")
+    if (
+        behavior != rule.threat_category
+        or set(conditions) != NETWORK_BEHAVIOR_FIELDS[behavior] | {"behavior"}
+    ):
+        raise ValueError("Network behavior conditions do not match the category")
+    for field in NETWORK_BEHAVIOR_FIELDS[behavior]:
+        value = conditions[field]
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError(f"{field} must be numeric")
+        if value <= 0:
+            raise ValueError(f"{field} must be positive")
+    if not 1 <= conditions["window_seconds"] <= 86400:
+        raise ValueError("window_seconds must be between 1 and 86400")
+    if behavior == "suspicious_beaconing":
+        if not 3 <= conditions["min_connections"] <= 100000:
+            raise ValueError("min_connections must be between 3 and 100000")
+        if conditions["max_interval_deviation_percent"] > 100:
+            raise ValueError("max_interval_deviation_percent must not exceed 100")
+    else:
+        if not 0 < conditions["min_unique_ports"] <= 65535:
+            raise ValueError("min_unique_ports must be between 1 and 65535")
+        if not 1 <= conditions["min_unique_destinations"] <= 100000:
+            raise ValueError("min_unique_destinations must be between 1 and 100000")
+        if max(conditions["min_unique_ports"], conditions["min_unique_destinations"]) < 2:
+            raise ValueError("Network scanning must require at least two ports or destinations")
+
+
+def _validate_persistence_rule(rule: ADISRule) -> None:
+    if rule.threat_category != "persistence_change":
+        raise ValueError("Unsupported persistence threat category")
+    if rule.detection.type != "persistence_event":
+        raise ValueError("Unsupported persistence detection type")
+    conditions = rule.detection.conditions
+    if set(conditions) - {"category", "event", "authorized", "path_contains"}:
+        raise ValueError("Unsupported persistence event condition")
+    if not {"category", "event", "authorized"}.issubset(conditions):
+        raise ValueError("Persistence rules require category, event, and authorized")
+    if (conditions["category"], conditions["event"]) not in PERSISTENCE_EVENTS:
+        raise ValueError("Unsupported persistence category/event pair")
+    if conditions["authorized"] is not False:
+        raise ValueError("Persistence rules may match only explicitly unauthorized events")
+    path_contains = conditions.get("path_contains")
+    if path_contains is not None and (
+        not isinstance(path_contains, str) or not path_contains.startswith("/")
+        or ".." in path_contains.split("/")
+    ):
+        raise ValueError("path_contains must be an absolute path fragment")
+
+
 def validate_rule(
     data: dict | RuleCreate
 ) -> ManagedRule:
@@ -301,33 +379,18 @@ def validate_rule(
 
     # Module Validation
 
-    if incoming.module.value != "process":
-
-        raise ValueError(
-            "Unsupported rule module"
-        )
-
-    # Category Validation
-
-    if rule.threat_category != "process_execution":
-
-        raise ValueError(
-            "Unsupported rule threat category"
-        )
-
-    # Detection Type Validation
-
-    if rule.detection.type != "command_pattern":
-
-        raise ValueError(
-            "Unsupported detection type"
-        )
-
-    # Conditions Validation
-
-    validate_command_pattern(
-        rule.detection.conditions
-    )
+    if incoming.module.value == "process":
+        if rule.threat_category != "process_execution":
+            raise ValueError("Unsupported process threat category")
+        if rule.detection.type != "command_pattern":
+            raise ValueError("Unsupported process detection type")
+        validate_command_pattern(rule.detection.conditions)
+    elif incoming.module.value == "network":
+        _validate_network_rule(rule)
+    elif incoming.module.value == "persistence":
+        _validate_persistence_rule(rule)
+    else:
+        raise ValueError("Unsupported rule module")
 
     # Expiration Validation
 
