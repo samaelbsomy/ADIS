@@ -61,7 +61,15 @@ A zero-incident result is valid when no findings satisfy the configured conditio
 
 ## 9. Integration Status
 
-The component currently runs independently and has not been integrated into the central ADIS runner.
+The central `adis.py` runner now normalizes findings from the six Layer 1
+detectors and runs this correlation engine. Findings are enriched from their
+referenced input events when a shared identifier is missing from detector
+evidence. The runner writes normalized findings, incidents, and correlation
+counts to `data/reports/`.
+
+The three modules added on the `main` branch accept event JSONL inputs via
+`--network`, `--persistence`, and `--file-activity`. Their runtime monitors
+and response engines are not started by the offline runner.
 
 ## 6. Running Tests
 

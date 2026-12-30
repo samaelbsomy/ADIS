@@ -1,0 +1,4 @@
+jsonschema==4.26.0
+pydantic==2.14.4
+rfc3339-validator==0.1.4
+watchdog==7.1.1

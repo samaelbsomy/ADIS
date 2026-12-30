@@ -1,0 +1,8 @@
+[
+  {"finding_id": "F-1001", "module": "network", "category": "malicious_ip", "status": "confirmed",
+   "confidence": 0.97, "target": {"ip": "203.0.113.50"}, "evidence": ["IOC feed match"]},
+  {"finding_id": "F-1002", "module": "process", "category": "malicious_process", "status": "suspicious",
+   "confidence": 0.55, "target": {"pid": 4242}, "evidence": ["unusual parent"]},
+  {"finding_id": "F-1003", "module": "network", "category": "malicious_ip", "status": "confirmed",
+   "confidence": 0.99, "target": {"ip": "192.168.1.10"}, "evidence": ["private address: must be rejected"]}
+]

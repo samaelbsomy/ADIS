@@ -39,3 +39,14 @@ logger.write(recovery)
 ```
 
 Never expose `authorized=True` to untrusted input.
+
+## ADIS runner integration
+
+The central runner automatically verifies Task 01 results and accepts extra
+enforcement-result JSONL records through `--enforcement-results`. It writes
+read-only verification results to
+`data/reports/adis_enforcement_verifications.jsonl`. To request recovery for
+one exact enforcement ID, pass `--recover-enforcement-id <id>` and
+`--authorize-recovery`. Recovery still runs the module's safety allowlist and
+state checks. The central runner generates Task 01 results in dry-run mode by
+default.

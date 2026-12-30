@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "dry_run": false,
+  "default_min_confidence": 0.9,
+  "terminate_grace_seconds": 3,
+  "rules": [
+    {"category": "malicious_process",               "action": "terminate_process", "min_confidence": 0.9},
+    {"category": "unauthorized_execution",          "action": "block_execution",   "min_confidence": 0.9},
+    {"category": "malicious_ip",                    "action": "block_ip",          "min_confidence": 0.8},
+    {"category": "malicious_domain",                "action": "block_domain",      "min_confidence": 0.8},
+    {"category": "protected_resource_modification", "action": "protect_file",      "min_confidence": 0.9}
+  ],
+  "protected": {
+    "process_names": ["systemd", "init", "sshd", "dbus-daemon", "NetworkManager"],
+    "paths": ["/usr/bin/sudo", "/usr/sbin/sshd"],
+    "ips": ["10.0.0.0/8", "192.168.0.0/16", "172.16.0.0/12"],
+    "domains": []
+  },
+  "allowlist": {"process_paths": [], "ips": [], "domains": ["example.org"], "paths": []}
+}

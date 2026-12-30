@@ -169,6 +169,21 @@ Only approved, enabled, and unexpired records are exported.
 
 Each team member should work on a separate Git branch and submit a pull request before merging changes into the main branch.
 
+## ADIS Runner Integration
+
+The central runner reads this database through the read-only integration API.
+It uses active, approved, valid, unexpired network IP/domain IOCs and process
+command-pattern rules. Process names, paths, and file hashes are matched
+against the corresponding event fields by the runner.
+
+Network and persistence rule formats are not enabled in this database yet:
+the current Task 02 validator accepts process command-pattern rules only.
+Those module-specific rules need an agreed schema before the runner can safely
+apply them. If no database exists, detection continues with the modules' local
+rules and the summary reports Task 02 as `no_data`.
+
 ## Project Status
 
-Task 02 core implementation and integration interface are implemented. Full ADIS integration and deployment verification remain in progress.
+Task 02 management and its read-only integration interface are implemented.
+The supported active intelligence feeds are connected to the integrated ADIS
+runner; Network and Persistence managed-rule formats still need team agreement.

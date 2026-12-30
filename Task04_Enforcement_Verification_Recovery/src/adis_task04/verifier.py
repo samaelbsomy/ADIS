@@ -177,9 +177,10 @@ class EnforcementVerifier:
                         return VerificationResult(**base, status="inconclusive",
                             message=f"Cannot inspect nftables chain: {str(err).strip() or rc}")
 
-                    present = rule_text.strip() in {
-                        line.strip() for line in out.splitlines()
-                    }
+                    present = any(
+                        line.strip().split(" # handle", 1)[0].strip() == rule_text.strip()
+                        for line in out.splitlines()
+                    )
 
                 else:
                     if chain not in ("INPUT", "OUTPUT", "FORWARD"):
