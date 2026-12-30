@@ -83,7 +83,7 @@ def parse_line(line):
     if len(header_parts) < 2:
         return None
 
-    process_token = header_parts[-1].rstrip("]")
+    process_token = header_parts[-1]
 
     pid = None
     pid_match = PID_PATTERN.match(process_token)
