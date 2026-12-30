@@ -32,8 +32,39 @@ jobs:
       - name: Run Task 03 correlation tests
         run: python -m pytest -q --tb=short Task03_Cross_Module_Threat_Correlation/tests
       - name: Run Task 01 prevention tests
+        id: task01
+        continue-on-error: true
         working-directory: Task01_Prevention_Enforcement
-        run: python -m pytest -q --tb=short
+        run: python -m pytest -q --tb=short --junitxml=task01-test-results.xml
       - name: Run Task 04 verification tests
+        id: task04
+        if: always()
+        continue-on-error: true
         working-directory: Task04_Enforcement_Verification_Recovery
-        run: python -m pytest -q --tb=short
+        run: python -m pytest -q --tb=short --junitxml=task04-test-results.xml
+      - name: Publish failing test details
+        if: always()
+        run: |
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          for name, path in (("Task 01", "Task01_Prevention_Enforcement/task01-test-results.xml"),
+                             ("Task 04", "Task04_Enforcement_Verification_Recovery/task04-test-results.xml")):
+              report = Path(path)
+              if not report.exists():
+                  continue
+              for case in ET.parse(report).iter("testcase"):
+                  issue = case.find("failure")
+                  if issue is None:
+                      issue = case.find("error")
+                  if issue is not None:
+                      message = " ".join((issue.get("message", ""), (issue.text or "").strip()))
+                      message = message.replace("%", "%25").replace("\r", " ").replace("\n", " ").replace(":", "%3A").replace(",", "%2C")
+                      detail = f"{name} {case.get('name')}: {message[:1500]}"
+                      print(f"::error title={name} failing test::{detail}")
+          PY
+      - name: Fail if any test suite failed
+        if: always()
+        run: |
+          test "${{ steps.task01.outcome }}" = success -a "${{ steps.task04.outcome }}" = success
