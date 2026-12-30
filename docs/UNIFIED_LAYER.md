@@ -89,6 +89,95 @@ dry-run mode. Do not add `--enforce` to this service until a Linux operator
 reviews the policy and grants only the capabilities required by the chosen
 actions.
 
+## Linux live collectors
+
+`collectors/linux_live_collector.py` appends the existing OS telemetry to the
+same unified JSONL stream. It can follow Auditd records for process execution,
+privilege changes, and process lifecycle; follow `/var/log/auth.log` for
+authentication; watch configured directories for file and persistence changes;
+and optionally read passive conntrack flow events.
+
+Install the Auditd rules persistently on an x86_64 Linux host:
+
+```bash
+sudo apt-get install -y auditd conntrack
+sudo install -m 0640 deploy/audit/adis.rules /etc/audit/rules.d/60-adis.rules
+sudo augenrules --load
+sudo auditctl -l | grep adis_
+```
+
+Run the collector in a terminal first to check permissions and available
+sources:
+
+```bash
+python collectors/linux_live_collector.py \
+  --output data/events/unified_events.jsonl \
+  --audit-log /var/log/audit/audit.log \
+  --auth-log /var/log/auth.log \
+  --watch-path /etc/systemd/system \
+  --watch-path /etc/cron.d \
+  --watch-path /etc/profile.d \
+  --watch-path /home/your-user/.ssh \
+  --network
+```
+
+`--network` needs the `conntrack` utility and `CAP_NET_ADMIN`; conntrack is
+passive telemetry here. The shipped collector service has that one capability
+and does not enable Task 01 enforcement. The service watches system-wide
+configuration directories. Add home-directory watch paths only in a local
+systemd override that also changes `ProtectHome` to `read-only`, after
+reviewing access and privacy needs. The Auditd log and
+auth log must be readable by the `adis` account (the unit includes groups
+`adm` and `systemd-journal`). If `/var/log/auth.log` is missing, the collector
+follows journald JSON records and passes auth-relevant messages through the
+same authentication parser.
+
+For a host checkout at `/opt/adis`, install and start both units:
+
+```bash
+sudo install -d -o adis -g adis /var/lib/adis/events
+sudo install -m 0644 deploy/adis-collector.service /etc/systemd/system/
+sudo install -m 0644 deploy/adis-layer.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now adis-collector.service adis-layer.service
+sudo journalctl -u adis-collector.service -u adis-layer.service -f
+```
+
+Filesystem events in persistence locations are recorded with
+`authorized: null` until the site defines an authorization policy. ADIS does
+not treat an unknown change as malicious or automatically block it. Review
+and configure the existing persistence authorization policy before expecting
+these records to become confirmed findings.
+
+## ThreatFox intelligence refresh
+
+Task 02 includes an optional ThreatFox importer. ThreatFox currently requires
+an Auth-Key in the `Auth-Key` HTTP header, and limits recent IOC queries to 1–7
+days. Use the [official ThreatFox API documentation](https://threatfox.abuse.ch/api/)
+to obtain a key. The importer handles only exact IP and domain IOCs supported
+by ADIS; it excludes URLs and IP/port indicators that ADIS cannot represent
+without widening the match.
+
+Imported indicators are always disabled and pending. They do not affect
+detection or enforcement until a reviewer validates and enables them through
+Task 02. The key is read from `THREATFOX_AUTH_KEY` and never stored in SQLite
+or in the repository. A scheduled systemd service and timer are provided:
+
+```bash
+sudo install -d -o root -g adis -m 0750 /etc/adis
+sudo install -o root -g adis -m 0640 deploy/threatfox.env.example /etc/adis/threatfox.env
+sudoedit /etc/adis/threatfox.env
+sudo install -m 0644 deploy/adis-threatfox-refresh.service /etc/systemd/system/
+sudo install -m 0644 deploy/adis-threatfox-refresh.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now adis-threatfox-refresh.timer
+sudo systemctl start adis-threatfox-refresh.service
+sudo journalctl -u adis-threatfox-refresh.service -n 30
+```
+
+Replace the example key before enabling the timer. Commercial or for-profit
+use may require a commercial subscription under ThreatFox's published terms.
+
 Direct per-module CLI inputs remain available for existing workflows, but
 cannot be mixed with `--events` in the same run.
 Recovery is intentionally a one-shot operation and is not available in watch

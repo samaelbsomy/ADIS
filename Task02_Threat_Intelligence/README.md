@@ -170,6 +170,31 @@ Only approved, enabled, and unexpired records are exported.
 
 Each team member should work on a separate Git branch and submit a pull request before merging changes into the main branch.
 
+## ThreatFox import
+
+The optional `threatfox_importer` fetches recent ThreatFox indicators and
+stores supported exact IP and domain values as pending, disabled Task 02
+records. It skips URLs, IP/port combinations, and other types that the ADIS
+IOC schema cannot safely represent. Nothing imported by the feed becomes
+active until a reviewer approves and enables it through the Task 02 lifecycle.
+
+The official [ThreatFox Community API](https://threatfox.abuse.ch/api/)
+requires an Auth-Key and limits `get_iocs` requests to 1–7 days. Keep the key
+outside source control and pass it through the `THREATFOX_AUTH_KEY`
+environment variable. A six-hour systemd timer and service are provided under
+`deploy/`; see [`docs/UNIFIED_LAYER.md`](../docs/UNIFIED_LAYER.md#threatfox-intelligence-refresh)
+for setup instructions.
+
+For a one-time manual refresh from this directory, set the environment
+variable and run:
+
+```bash
+python -m threat_intelligence.threatfox_importer --days 1
+```
+
+Use `--database /path/to/threat_intelligence.db` to select the database used
+by the integrated ADIS layer.
+
 ## ADIS Runner Integration
 
 The central runner reads this database through the read-only integration API.

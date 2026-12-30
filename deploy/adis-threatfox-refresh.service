@@ -1,0 +1,19 @@
+[Unit]
+Description=Import recent ThreatFox indicators into the ADIS pending intelligence queue
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=adis
+Group=adis
+WorkingDirectory=/opt/adis/Task02_Threat_Intelligence
+EnvironmentFile=/etc/adis/threatfox.env
+ExecStart=/opt/adis/.venv/bin/python -m threat_intelligence.threatfox_importer --days 1 --database /var/lib/adis/threat_intelligence.db
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/adis
+StandardOutput=journal
+StandardError=journal

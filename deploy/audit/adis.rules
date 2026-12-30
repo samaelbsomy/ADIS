@@ -1,0 +1,7 @@
+# ADIS live event collection rules for Linux Auditd (x86_64).
+# Install with: sudo install -m 0640 deploy/audit/adis.rules /etc/audit/rules.d/60-adis.rules
+#               sudo augenrules --load
+# These rules only record events; they do not block or change system state.
+-a always,exit -F arch=b64 -S execve,execveat -k adis_exec
+-a always,exit -F arch=b64 -S clone,clone3,fork,vfork -k adis_lifecycle
+-a always,exit -F arch=b64 -S setuid,setgid,setreuid,setregid,setresuid,setresgid,setfsuid,setfsgid,capset -k adis_priv

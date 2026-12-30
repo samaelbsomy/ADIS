@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh ADIS pending ThreatFox indicators every six hours
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=6h
+Persistent=true
+Unit=adis-threatfox-refresh.service
+
+[Install]
+WantedBy=timers.target

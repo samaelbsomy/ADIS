@@ -1,0 +1,26 @@
+[Unit]
+Description=ADIS Linux Unified Event Collector
+After=local-fs.target auditd.service
+Wants=local-fs.target
+
+[Service]
+Type=simple
+User=adis
+Group=adis
+SupplementaryGroups=adm systemd-journal
+WorkingDirectory=/opt/adis
+ExecStart=/opt/adis/.venv/bin/python /opt/adis/collectors/linux_live_collector.py --output /var/lib/adis/events/unified_events.jsonl --audit-log /var/log/audit/audit.log --auth-log /var/log/auth.log --watch-path /etc/systemd/system --watch-path /etc/cron.d --watch-path /etc/profile.d --watch-path /etc/ssh --network
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+CapabilityBoundingSet=CAP_NET_ADMIN
+AmbientCapabilities=CAP_NET_ADMIN
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/adis/events
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

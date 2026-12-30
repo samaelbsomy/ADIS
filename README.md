@@ -68,6 +68,12 @@ The envelope contract, sample, and team handoff instructions are in
 The six detectors, Task 02 intelligence, Task 03 correlation, Task 01
 prevention, and Task 04 verification run through the same pipeline.
 
+Linux live collection is provided by
+[`collectors/linux_live_collector.py`](collectors/linux_live_collector.py).
+It can route Auditd, authentication-log, filesystem, and optional conntrack
+events into the unified stream. Installation and permission requirements are
+documented in the [live collection guide](docs/UNIFIED_LAYER.md#linux-live-collectors).
+
 ## Run with separate detector inputs
 
 Existing workflows can still pass separate files. `--lifecycle` is used by
