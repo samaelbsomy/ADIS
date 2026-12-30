@@ -177,6 +177,10 @@ sudo journalctl -u adis-threatfox-refresh.service -n 30
 
 Replace the example key before enabling the timer. Commercial or for-profit
 use may require a commercial subscription under ThreatFox's published terms.
+The refresh unit allows its service account to initialize the Task 02 data,
+backup, and log directories while keeping the rest of `/opt/adis` read-only.
+The imported database itself is stored under `/var/lib/adis` and shared with
+the unified layer service.
 
 Direct per-module CLI inputs remain available for existing workflows, but
 cannot be mixed with `--events` in the same run.
